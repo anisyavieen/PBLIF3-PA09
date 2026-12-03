@@ -1,6 +1,4 @@
-
 import { useEffect, useState } from 'react'
-import './LandingPageAdmin.css'
 
 const API_URL = 'http://localhost:3000/api/landing-page'
 
@@ -22,7 +20,7 @@ const defaultData = {
     { judul: '', keterangan: '' },
     { judul: '', keterangan: '' },
   ],
-    kontak: {
+  kontak: {
     judul: 'Jelajahi Sains Melalui Simulasi',
     deskripsi:
       'Laboratorium virtual untuk simulasi laju bakar propelan. Pelajari parameter pengujian, jalankan simulasi, dan pahami hasilnya dengan lebih mudah melalui V-LabVerse.',
@@ -34,7 +32,6 @@ const defaultData = {
     alamat: '',
   },
 }
-
 
 async function requestAPI(url, options = {}) {
   const token = localStorage.getItem('token')
@@ -147,44 +144,43 @@ export default function LandingPageAdmin() {
       },
     }))
   }
+
   const handleHeroImageUpload = async (file) => {
-  if (!file) return
+    if (!file) return
 
-  if (!file.type.startsWith('image/')) {
-    setPesan('File harus berupa gambar.')
-    return
-  }
-
-  const formData = new FormData()
-  formData.append('gambar', file)
-
-  try {
-    setPesan('Mengunggah foto...')
-
-    
-    const token = localStorage.getItem('token')
-
-    const response = await fetch(`${API_URL}/upload`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      body: formData,
-    })
-
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      throw new Error(data.message || 'Gagal mengunggah foto.')
+    if (!file.type.startsWith('image/')) {
+      setPesan('File harus berupa gambar.')
+      return
     }
 
-    handleHeroChange('gambar', data.image_url)
-    setPesan('Foto berhasil diunggah.')
-  } catch (error) {
-    setPesan(`Gagal mengunggah foto: ${error.message}`)
+    const formData = new FormData()
+    formData.append('gambar', file)
+
+    try {
+      setPesan('Mengunggah foto...')
+
+      const token = localStorage.getItem('token')
+
+      const response = await fetch(`${API_URL}/upload`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Gagal mengunggah foto.')
+      }
+
+      handleHeroChange('gambar', data.image_url)
+      setPesan('Foto berhasil diunggah.')
+    } catch (error) {
+      setPesan(`Gagal mengunggah foto: ${error.message}`)
+    }
   }
-}
 
   const handleCardChange = (section, index, field, value) => {
     setForm((prev) => ({
@@ -219,6 +215,7 @@ export default function LandingPageAdmin() {
       setPesan('Path gambar maksimal 255 karakter.')
       return
     }
+
     setMenyimpan(true)
     setPesan('')
 
@@ -295,31 +292,42 @@ export default function LandingPageAdmin() {
   }
 
   return (
-    <main className="landing-admin">
-      <header className="landing-admin-header">
-        <h1>Kelola Konten Halaman Utama</h1>
-        <p>
+    <main className="mx-auto w-full max-w-5xl text-left text-slate-800">
+      <header className="rounded-2xl border border-blue-400/20 bg-linear-to-r from-[#0a1f47] to-blue-700 p-6 text-white md:p-8">
+        <h1 className="text-2xl font-bold text-white md:text-3xl">
+          Kelola Konten Halaman Utama
+        </h1>
+
+        <p className="mt-2 text-blue-50">
           Edit konten utama, fitur, langkah penggunaan, dan informasi
           kontak halaman utama V-LabVerse.
         </p>
-        <p className="landing-admin-note">
+
+        <p className="mt-3 border-l-4 border-orange-500 pl-3 text-sm text-blue-100">
           Perubahan disimpan ke database dan dapat ditampilkan di
-          halaman utama pengguna setelah halaman publik dihubungkan ke API.
+          halaman utama pengguna.
         </p>
       </header>
 
       {memuat && (
-        <p role="status">Sedang mengambil data dari database...</p>
+        <p role="status" className="mt-4 text-blue-700">
+          Sedang mengambil data dari database...
+        </p>
       )}
 
-      <form onSubmit={handleSave}>
+      <form onSubmit={handleSave} className="mt-6 space-y-6">
         {/* HERO */}
-        <section className="landing-section">
-          <h2>Hero</h2>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm">
+          <h2 className="mb-5 border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">
+            Hero
+          </h2>
 
-          <div className="landing-field">
-            <label htmlFor="hero-judul">Judul</label>
+          <div className="mb-4 flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-700" htmlFor="hero-judul">
+              Judul
+            </label>
             <input
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
               id="hero-judul"
               type="text"
               maxLength={200}
@@ -331,9 +339,12 @@ export default function LandingPageAdmin() {
             />
           </div>
 
-          <div className="landing-field">
-            <label htmlFor="hero-deskripsi">Deskripsi Singkat</label>
+          <div className="mb-4 flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-700" htmlFor="hero-deskripsi">
+              Deskripsi Singkat
+            </label>
             <textarea
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
               id="hero-deskripsi"
               rows="3"
               value={form.hero.deskripsi}
@@ -343,10 +354,13 @@ export default function LandingPageAdmin() {
             />
           </div>
 
-          <div className="landing-field">
-            <label htmlFor="hero-gambar">Foto Hero</label>
+          <div className="mb-4 flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-700" htmlFor="hero-gambar">
+              Foto Hero
+            </label>
 
             <input
+              className="w-full cursor-pointer rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-blue-700 file:px-4 file:py-2 file:font-semibold file:text-white"
               id="hero-gambar"
               type="file"
               accept="image/*"
@@ -356,7 +370,7 @@ export default function LandingPageAdmin() {
             />
 
             {form.hero.gambar && (
-              <div className="landing-image-preview">
+              <div className="mt-3 flex flex-wrap items-end gap-4">
                 <img
                   src={
                     form.hero.gambar.startsWith('http')
@@ -364,11 +378,12 @@ export default function LandingPageAdmin() {
                       : `http://localhost:3000${form.hero.gambar}`
                   }
                   alt="Preview gambar Hero"
+                  className="max-h-48 rounded-xl border border-slate-200 object-contain"
                 />
 
                 <button
                   type="button"
-                  className="landing-remove-image"
+                  className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
                   onClick={() => handleHeroChange('gambar', '')}
                 >
                   Hapus gambar
@@ -379,22 +394,30 @@ export default function LandingPageAdmin() {
         </section>
 
         {/* FITUR */}
-        <section className="landing-section">
-          <h2>Fitur Utama</h2>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm">
+          <h2 className="mb-5 border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">
+            Fitur Utama
+          </h2>
 
-          <div className="landing-card-grid">
+          <div className="grid gap-4 md:grid-cols-2">
             {form.fitur.map((item, index) => (
               <article
-                className="landing-edit-card"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-4"
                 key={`fitur-${index}`}
               >
-                <h3>Kartu {index + 1}</h3>
+                <h3 className="mb-3 font-bold text-blue-700">
+                  Kartu {index + 1}
+                </h3>
 
-                <div className="landing-field">
-                  <label htmlFor={`fitur-judul-${index}`}>
+                <div className="mb-4 flex flex-col gap-1.5">
+                  <label
+                    className="text-sm font-semibold text-slate-700"
+                    htmlFor={`fitur-judul-${index}`}
+                  >
                     Judul
                   </label>
                   <input
+                    className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                     id={`fitur-judul-${index}`}
                     type="text"
                     maxLength={200}
@@ -410,11 +433,15 @@ export default function LandingPageAdmin() {
                   />
                 </div>
 
-                <div className="landing-field">
-                  <label htmlFor={`fitur-keterangan-${index}`}>
+                <div className="mb-4 flex flex-col gap-1.5">
+                  <label
+                    className="text-sm font-semibold text-slate-700"
+                    htmlFor={`fitur-keterangan-${index}`}
+                  >
                     Keterangan
                   </label>
                   <textarea
+                    className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                     id={`fitur-keterangan-${index}`}
                     rows="2"
                     value={item.keterangan}
@@ -434,24 +461,30 @@ export default function LandingPageAdmin() {
         </section>
 
         {/* LANGKAH PENGGUNAAN */}
-        <section className="landing-section">
-          <h2>Langkah Penggunaan</h2>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm">
+          <h2 className="mb-5 border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">
+            Langkah Penggunaan
+          </h2>
 
-          <div className="landing-card-grid">
+          <div className="grid gap-4 md:grid-cols-2">
             {form.langkah.map((item, index) => (
               <article
-                className="landing-edit-card"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-4"
                 key={`langkah-${index}`}
               >
-                <h3>
+                <h3 className="mb-3 font-bold text-blue-700">
                   {String(index + 1).padStart(2, '0')}
                 </h3>
 
-                <div className="landing-field">
-                  <label htmlFor={`langkah-judul-${index}`}>
+                <div className="mb-4 flex flex-col gap-1.5">
+                  <label
+                    className="text-sm font-semibold text-slate-700"
+                    htmlFor={`langkah-judul-${index}`}
+                  >
                     Judul
                   </label>
                   <input
+                    className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                     id={`langkah-judul-${index}`}
                     type="text"
                     maxLength={200}
@@ -467,11 +500,15 @@ export default function LandingPageAdmin() {
                   />
                 </div>
 
-                <div className="landing-field">
-                  <label htmlFor={`langkah-keterangan-${index}`}>
+                <div className="mb-4 flex flex-col gap-1.5">
+                  <label
+                    className="text-sm font-semibold text-slate-700"
+                    htmlFor={`langkah-keterangan-${index}`}
+                  >
                     Keterangan
                   </label>
                   <textarea
+                    className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                     id={`langkah-keterangan-${index}`}
                     rows="2"
                     value={item.keterangan}
@@ -490,14 +527,18 @@ export default function LandingPageAdmin() {
           </div>
         </section>
 
-
         {/* KONTAK */}
-        <section className="landing-section">
-          <h2>Footer dan Kontak</h2>
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6 shadow-sm">
+          <h2 className="mb-5 border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">
+            Footer dan Kontak
+          </h2>
 
-          <div className="landing-field">
-            <label htmlFor="footer-judul">Judul Footer</label>
+          <div className="mb-4 flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-700" htmlFor="footer-judul">
+              Judul Footer
+            </label>
             <input
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
               id="footer-judul"
               type="text"
               value={form.kontak.judul || ''}
@@ -507,9 +548,12 @@ export default function LandingPageAdmin() {
             />
           </div>
 
-          <div className="landing-field">
-            <label htmlFor="footer-deskripsi">Deskripsi Footer</label>
+          <div className="mb-4 flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-700" htmlFor="footer-deskripsi">
+              Deskripsi Footer
+            </label>
             <textarea
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
               id="footer-deskripsi"
               rows={3}
               value={form.kontak.deskripsi || ''}
@@ -519,10 +563,13 @@ export default function LandingPageAdmin() {
             />
           </div>
 
-          <div className="landing-contact-grid">
-            <div className="landing-field">
-              <label htmlFor="kontak-email">Email</label>
+          <div className="grid gap-x-4 md:grid-cols-2">
+            <div className="mb-4 flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-slate-700" htmlFor="kontak-email">
+                Email
+              </label>
               <input
+                className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                 id="kontak-email"
                 type="email"
                 value={form.kontak.email || ''}
@@ -532,9 +579,12 @@ export default function LandingPageAdmin() {
               />
             </div>
 
-            <div className="landing-field">
-              <label htmlFor="kontak-instagram">Instagram</label>
+            <div className="mb-4 flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-slate-700" htmlFor="kontak-instagram">
+                Instagram
+              </label>
               <input
+                className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                 id="kontak-instagram"
                 type="text"
                 value={form.kontak.instagram || ''}
@@ -544,11 +594,12 @@ export default function LandingPageAdmin() {
               />
             </div>
 
-            <div className="landing-field">
-              <label htmlFor="kontak-whatsapp">
+            <div className="mb-4 flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-slate-700" htmlFor="kontak-whatsapp">
                 Telepon / WhatsApp
               </label>
               <input
+                className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                 id="kontak-whatsapp"
                 type="text"
                 value={form.kontak.whatsapp || ''}
@@ -558,9 +609,12 @@ export default function LandingPageAdmin() {
               />
             </div>
 
-            <div className="landing-field">
-              <label htmlFor="kontak-youtube">YouTube</label>
+            <div className="mb-4 flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-slate-700" htmlFor="kontak-youtube">
+                YouTube
+              </label>
               <input
+                className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                 id="kontak-youtube"
                 type="text"
                 value={form.kontak.youtube || ''}
@@ -570,9 +624,12 @@ export default function LandingPageAdmin() {
               />
             </div>
 
-            <div className="landing-field">
-              <label htmlFor="kontak-alamat">Alamat</label>
+            <div className="mb-4 flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-slate-700" htmlFor="kontak-alamat">
+                Alamat
+              </label>
               <textarea
+                className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                 id="kontak-alamat"
                 rows={3}
                 value={form.kontak.alamat || ''}
@@ -582,9 +639,12 @@ export default function LandingPageAdmin() {
               />
             </div>
 
-            <div className="landing-field">
-              <label htmlFor="kontak-facebook">Facebook</label>
+            <div className="mb-4 flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-slate-700" htmlFor="kontak-facebook">
+                Facebook
+              </label>
               <input
+                className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
                 id="kontak-facebook"
                 type="text"
                 value={form.kontak.facebook || ''}
@@ -597,15 +657,18 @@ export default function LandingPageAdmin() {
         </section>
 
         {pesan && (
-          <p className="landing-feedback" role="status">
+          <p
+            className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-800"
+            role="status"
+          >
             {pesan}
           </p>
         )}
 
-        <div className="landing-actions">
+        <div className="flex flex-wrap justify-end gap-3">
           <button
             type="button"
-            className="landing-btn landing-btn-cancel"
+            className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
             onClick={handleCancel}
             disabled={menyimpan}
           >
@@ -614,7 +677,7 @@ export default function LandingPageAdmin() {
 
           <button
             type="submit"
-            className="landing-btn landing-btn-save"
+            className="rounded-lg bg-orange-500 px-5 py-2.5 font-semibold text-white hover:bg-orange-600 disabled:opacity-50"
             disabled={memuat || menyimpan}
           >
             {memuat

@@ -198,6 +198,10 @@ function Login() {
               {loading ? 'MEMPROSES...' : 'LOGIN'}
             </button>
           </form>
+
+          <p className="login-register">
+            Belum punya akun? <a href="/register">Daftar</a>
+          </p>
         </section>
       </div>
     </main>

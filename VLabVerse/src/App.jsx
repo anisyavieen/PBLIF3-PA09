@@ -5,6 +5,7 @@ import {
   Navigate,
 } from 'react-router-dom'
 
+import Register from './pages/Register.jsx'
 import Login from './pages/Login.jsx'
 import KontrolAkunAdmin from './pages/KontrolAkunAdmin.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/uji-coba" element={<UjiCoba />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         {/* Halaman Admin dan Super Admin */}
         <Route

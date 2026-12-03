@@ -75,6 +75,73 @@ router.post("/login", async (req, res) => {
   }
 });
 
+// REGISTRASI PENGGUNA (tanpa login)
+router.post("/register", async (req, res) => {
+  try {
+    const { nama, email, password } = req.body;
+
+    if (
+      typeof nama !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !nama.trim() ||
+      !email.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        message: "Nama, email, dan password wajib diisi.",
+      });
+    }
+
+    const namaBersih = nama.trim();
+    const emailBersih = email.trim().toLowerCase();
+
+    if (namaBersih.length > 100 || emailBersih.length > 100) {
+      return res.status(400).json({
+        message: "Nama dan email maksimal 100 karakter.",
+      });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBersih)) {
+      return res.status(400).json({
+        message: "Format email tidak valid.",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: "Password minimal 8 karakter.",
+      });
+    }
+
+    const hash = await bcrypt.hash(password, 12);
+
+    // role ditentukan server, bukan dari form
+    await pool.execute(
+      `INSERT INTO users (nama, email, password, role, status)
+       VALUES (?, ?, ?, 'pengguna', 'aktif')`,
+      [namaBersih, emailBersih, hash]
+    );
+
+    return res.status(201).json({
+      message: "Registrasi berhasil. Silakan login.",
+    });
+  } catch (error) {
+    // kolom email bersifat unik
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({
+        message: "Email sudah terdaftar.",
+      });
+    }
+
+    console.error("Registrasi gagal:", error);
+
+    return res.status(500).json({
+      message: "Terjadi kesalahan pada server.",
+    });
+  }
+});
+
 // DAFTAR AKUN ADMIN
 router.get(
   "/admins",
