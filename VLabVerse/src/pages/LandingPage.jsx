@@ -1,5 +1,5 @@
+
 import { useEffect, useState } from 'react'
-import './LandingPage.css'
 import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
 import rocket from '../assets/roket.jpg'
@@ -7,7 +7,6 @@ import WhatshotOutlinedIcon from '@mui/icons-material/WhatshotOutlined'
 import AnimationOutlinedIcon from '@mui/icons-material/AnimationOutlined'
 import TableChartOutlinedIcon from '@mui/icons-material/TableChartOutlined'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
-
 
 const API_URL = 'http://localhost:3000/api/landing-page'
 
@@ -57,6 +56,18 @@ const defaultSteps = [
   },
 ]
 
+const defaultKontak = {
+  judul: 'Jelajahi Sains Melalui Simulasi',
+  deskripsi:
+    'Laboratorium virtual untuk simulasi laju bakar propelan. Pelajari parameter pengujian, jalankan simulasi, dan pahami hasilnya dengan lebih mudah melalui V-LabVerse.',
+  email: '',
+  whatsapp: '',
+  instagram: '',
+  youtube: '',
+  facebook: '',
+  alamat: '',
+}
+
 export default function LandingPage() {
   const [konten, setKonten] = useState({
     hero: {
@@ -67,6 +78,7 @@ export default function LandingPage() {
     },
     fitur: defaultFeatures,
     langkah: defaultSteps,
+    kontak: defaultKontak,
   })
 
   useEffect(() => {
@@ -83,6 +95,18 @@ export default function LandingPage() {
         const hero = rows.find(
           (item) => item.section_key === 'hero'
         )
+
+        const dataKontak = rows.find(
+          (item) => item.section_key === 'kontak'
+        )
+
+        let kontakAdmin = {}
+
+        try {
+          kontakAdmin = JSON.parse(dataKontak?.description || '{}')
+        } catch {
+          kontakAdmin = {}
+        }
 
         const fitur = defaultFeatures.map((item, index) => {
           const row = rows.find(
@@ -116,6 +140,10 @@ export default function LandingPage() {
           },
           fitur,
           langkah,
+          kontak: {
+            ...defaultKontak,
+            ...kontakAdmin,
+          },
         })
       } catch (error) {
         console.error('Gagal mengambil konten:', error)
@@ -125,98 +153,165 @@ export default function LandingPage() {
     ambilKonten()
   }, [])
 
+  const gambarHero = konten.hero.gambar
+    ? konten.hero.gambar.startsWith('http')
+      ? konten.hero.gambar
+      : `http://localhost:3000${konten.hero.gambar}`
+    : rocket
+
+  const ikon = [
+    WhatshotOutlinedIcon,
+    AnimationOutlinedIcon,
+    TableChartOutlinedIcon,
+    FileDownloadOutlinedIcon,
+  ]
+
+  const bintang = Array.from({ length: 60 }, (_, i) => ({
+    left: `${(i * 37) % 100}%`,
+    top: `${(i * 53) % 90}%`,
+    opacity: 0.25 + (i % 4) * 0.2,
+  }))
+
   return (
-    <div className="landing-page">
+    <div className="min-h-screen bg-white font-sans text-slate-700">
       <Navbar />
 
-      {/* Bagian Hero */}
-      <section className="landing-hero" id="home">
-        <div className="landing-hero-content">
-          <h1>{konten.hero.judul}</h1>
+      {/* Hero */}
+      <section
+        id="home"
+        className="relative flex min-h-[640px] items-center overflow-hidden bg-linear-to-br from-[#ffffff] via-[#eef6ff] to-[#dceeff]"
+      >
+        {bintang.map((posisi, i) => (
+          <span
+            key={i}
+            className="absolute size-0.5 rounded-full bg-blue-400"
+            style={posisi}
+          />
+        ))}
 
-          <p>{konten.hero.deskripsi}</p>
+        <div className="absolute top-[-60px] right-[8%] size-[1500px] rounded-full bg-blue-300/20 blur-3xl" />
 
-          <div className="landing-hero-buttons">
-            <a href="#cara-kerja" className="btn-outline">
-              Lihat Cara Kerja
-            </a>
+        {/* Lengkungan planet - tetap dipertahankan */}
+        <div className="absolute top-[84%] left-1/2 h-[900px] w-[220%] -translate-x-1/2 rounded-[50%] border-t-2 border-sky-300 bg-linear-to-b from-blue-100 to-white to-30% shadow-[0_-20px_70px_rgba(56,189,248,0.25)]" />
 
-            
-            <a href="/uji-coba" className="btn-orange">
-              Mulai Uji Coba
-            </a>
+        <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-6 pt-16 pb-32 md:grid-cols-2">
+          <div>
+            <h1 className="font-display text-5xl leading-none font-bold tracking-tight text-blue-900 uppercase sm:text-6xl lg:text-7xl">
+              {konten.hero.judul.replaceAll('-', '\u2011')}
+            </h1>
+
+            <div className="mt-5 h-1 w-20 rounded-full bg-orange-500" />
+
+            <p className="max-w-2xl text-lg leading-relaxed text-slate-600">
+              {konten.hero.deskripsi}
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-4">
+              <a
+                href="/uji-coba"
+                className="rounded-md bg-orange-500 px-8 py-3.5 font-display text-lg font-semibold text-white uppercase shadow-lg shadow-orange-500/30 transition hover:-translate-y-0.5 hover:bg-orange-600"
+              >
+                Mulai Uji Coba
+              </a>
+            </div>
           </div>
-        </div>
 
-      <div className="landing-hero-image">
-        <img
-          src={
-            konten.hero.gambar
-              ? konten.hero.gambar.startsWith('http')
-                ? konten.hero.gambar
-                : `http://localhost:3000${konten.hero.gambar}`
-              : rocket
-          }
-          alt="Ilustrasi roket V-LabVerse"
-        />
-      </div>
+          <img
+            src={gambarHero}
+            alt="Ilustrasi roket V-LabVerse"
+            className="mx-auto aspect-square w-full max-w-md animate-melayang object-cover [mask-image:radial-gradient(closest-side,black_65%,transparent)]"
+          />
+        </div>
       </section>
 
-      {/* Fitur Utama */}
-      <section className="landing-features" id="fitur">
-        <div className="features-heading">
-          <h2>Fitur Utama</h2>
-          <p>
-            Fitur yang membantu proses simulasi laju bakar roket
-            menjadi lebih mudah dan terstruktur.
+      
+{/* Fitur Utama */}
+<section
+  id="fitur"
+  className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20"
+>
+  <h2 className="font-display text-4xl font-bold text-blue-950 uppercase">
+    Fitur Utama
+  </h2>
+
+  <p className="mt-3 max-w-xl leading-relaxed text-slate-600">
+    Fitur yang membantu proses simulasi laju bakar roket menjadi lebih mudah dan terstruktur.
+  </p>
+
+  <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {konten.fitur.map((item, index) => {
+      const Ikon = ikon[index]
+
+      return (
+        <article
+          key={index}
+          className="group flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-2 hover:border-sky-400 hover:shadow-[0_0_30px_rgba(56,189,248,0.25)]"
+        >
+          {/* Icon */}
+          <div className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition-all duration-300 group-hover:scale-110 group-hover:bg-blue-100 group-hover:text-orange-500">
+            <Ikon sx={{ fontSize: 32 }} />
+          </div>
+
+          {/* Judul */}
+          <h3 className="font-display text-2xl leading-tight font-semibold text-slate-800">
+            {item.judul}
+          </h3>
+
+          {/* Garis dekorasi */}
+          <div className="mt-3 h-0.5 w-10 bg-sky-500 transition-all duration-300 group-hover:w-20 group-hover:bg-orange-500" />
+
+          {/* Deskripsi */}
+          <p className="mt-4 text-base leading-relaxed text-slate-600">
+            {item.keterangan}
           </p>
-        </div>
-
-        <div className="features-grid">
-          {konten.fitur.map((item, index) => (
-            <article className="feature-card" key={index}>
-              <div className={`feature-icon ${
-                ['blue', 'orange', 'green', 'purple'][index]
-              }`}>
-                {index === 0 && <WhatshotOutlinedIcon />}
-                {index === 1 && <AnimationOutlinedIcon />}
-                {index === 2 && <TableChartOutlinedIcon />}
-                {index === 3 && <FileDownloadOutlinedIcon />}
-              </div>
-              <h3>{item.judul}</h3>
-              <p>{item.keterangan}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+        </article>
+      )
+    })}
+  </div>
+</section>
 
       {/* Cara Kerja */}
       <section
-        className="landing-how-it-works"
         id="cara-kerja"
+        className="scroll-mt-16 bg-linear-to-b from-[#eef6ff] to-[#e4f1ff] py-20"
       >
-        <div className="how-heading">
-          <h2>Bagaimana Cara Kerjanya?</h2>
-          <p>
-            Ikuti langkah sederhana untuk menjalankan simulasi
-            laju bakar roket di V-LabVerse.
-          </p>
-        </div>
+        <div className="mx-auto grid max-w-6xl gap-12 px-6 md:grid-cols-2">
+          <div className="self-start">
+            <h2 className="font-display text-4xl font-bold text-blue-950 uppercase">
+              Bagaimana Cara Kerjanya?
+            </h2>
 
-        <div className="steps-grid">
-          {konten.langkah.map((item, index) => (
-            <article className="step-card" key={index}>
-              <div className="step-number">
-                {String(index + 1).padStart(2, '0')}
-              </div>
-              <h3>{item.judul}</h3>
-              <p>{item.keterangan}</p>
-            </article>
-          ))}
+            <div className="mt-4 h-1 w-20 rounded-full bg-orange-500" />
+
+            <p className="mt-5 max-w-md leading-relaxed text-slate-600">
+              Ikuti langkah sederhana untuk menjalankan simulasi laju bakar roket di V-LabVerse.
+            </p>
+          </div>
+
+          <ol className="space-y-5 border-l-2 border-sky-300 pl-10">
+            {konten.langkah.map((item, index) => (
+              <li
+                key={index}
+                className="relative rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-sky-400 hover:translate-x-2"
+              >
+                <div className="absolute top-5 -left-[63px] flex size-11 items-center justify-center rounded-full bg-blue-600 font-display text-lg font-bold text-white ring-4 ring-[#eaf4ff]">
+                  {String(index + 1).padStart(2, '0')}
+                </div>
+
+                <h3 className="font-display text-2xl font-semibold text-slate-800">
+                  {item.judul}
+                </h3>
+
+                <p className="mt-1 text-base leading-relaxed text-slate-600">
+                  {item.keterangan}
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <Footer />
+      <Footer kontak={konten.kontak} />
     </div>
   )
 }
