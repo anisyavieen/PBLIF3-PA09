@@ -25,9 +25,12 @@ function DashboardLayout() {
     setSidebarOpen(false)
   }
 
+  const pakaiAdminSidebar =
+    user.role === 'admin' || user.role === 'super_admin'
+
   return (
     <div className="flex min-h-screen w-full bg-slate-50 font-sans text-slate-800">
-      {user.role === 'admin' ? (
+      {pakaiAdminSidebar ? (
         <AdminSidebar
           open={sidebarOpen}
           onClose={handleCloseSidebar}
