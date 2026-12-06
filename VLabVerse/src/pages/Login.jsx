@@ -1,71 +1,12 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import './Login.css'
+import { Link, useNavigate } from 'react-router-dom'
 
-function FlaskIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 3h6" />
-      <path d="M10 3v6.2L4.6 18.1A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.9L14 9.2V3" />
-      <path d="M7.5 15h9" />
-    </svg>
-  )
-}
+const API_URL = 'http://localhost:3000/api/login'
 
-function EyeIcon({ off }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="20"
-      height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-      {off && <path d="M3 3l18 18" />}
-    </svg>
-  )
-}
-
-function Rocket() {
-  return (
-    <svg className="login-rocket" viewBox="0 0 160 240" aria-hidden="true">
-      <defs>
-        <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#b9bec9" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-
-      <path d="M62 190 L98 190 L84 238 L76 238 Z" fill="url(#flame)" />
-      <path d="M80 6 C110 40 116 90 112 150 L112 190 L48 190 L48 150 C44 90 50 40 80 6 Z" fill="#0f172a" />
-      <path d="M48 140 L14 176 L14 196 L48 184 Z" fill="#0f172a" />
-      <path d="M112 140 L146 176 L146 196 L112 184 Z" fill="#0f172a" />
-      <circle cx="80" cy="96" r="14" fill="none" stroke="#fff" strokeWidth="9" />
-      <rect x="62" y="138" width="36" height="9" rx="4.5" fill="#fff" />
-    </svg>
-  )
-}
-
-function Login() {
+export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const [lihatPassword, setLihatPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -83,7 +24,7 @@ function Login() {
     try {
       setLoading(true)
 
-      const response = await fetch('http://localhost:3000/api/login', {
+      const response = await fetch(API_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -130,82 +71,81 @@ function Login() {
   }
 
   return (
-    <main className="login-page">
-      <div className="login-visual" aria-hidden="true">
-        <div className="planet planet-top" />
-        <div className="planet planet-bottom" />
-        <span className="star star-top" />
-        <span className="star star-bottom" />
-      </div>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-br from-white via-blue-50 to-blue-100 px-4 py-10 font-sans text-slate-600">
+      {/* Hiasan latar */}
+      <div className="absolute -top-24 -right-24 size-80 rounded-full border-[40px] border-blue-200/60" />
+      <div className="absolute -bottom-32 -left-20 size-96 rounded-full bg-blue-200/50 blur-2xl" />
+      <div className="absolute top-1/4 left-[12%] size-3 animate-pulse rounded-full bg-orange-400" />
+      <div className="absolute right-[16%] bottom-1/4 size-2 animate-pulse rounded-full bg-blue-500" />
 
-      <Rocket />
+      <section className="relative w-full max-w-md rounded-3xl border border-blue-100 bg-white p-7 shadow-2xl shadow-blue-200/60 sm:p-10">
+        <Link to="/" className="mx-auto block w-fit font-display text-2xl font-bold text-blue-950 uppercase">
+          V-Lab<span className="text-blue-600">Verse</span>
+        </Link>
 
-      <div className="login-main">
-        <section className="login-card">
-          <div className="login-brand">
-            <FlaskIcon />
-            <span>V-LabVerse</span>
-          </div>
+        <h1 className="mt-4 text-center text-2xl font-bold text-blue-950">Masuk ke V-LabVerse</h1>
+        <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-orange-500" />
+        <p className="mt-3 text-center text-sm">Masuk sebagai Admin atau Pengguna Umum untuk melanjutkan.</p>
 
-          <h1>Masuk ke V-LabVerse</h1>
-          <p className="login-description">
-            Masuk sebagai Admin atau Pengguna Umum untuk melanjutkan.
-          </p>
-
-          <form onSubmit={handleLogin}>
-            <label htmlFor="email">Email</label>
+        <form onSubmit={handleLogin} className="mt-7 space-y-4">
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-slate-700">Email</label>
             <input
               id="email"
+              name="email"
               type="email"
-              placeholder="Masukkan Email di sini"
+              placeholder="Masukkan email di sini"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="username"
               required
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
             />
+          </div>
 
-            <label htmlFor="password">Password</label>
-            <div className="password-field">
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Masukkan password di sini"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
+          <div>
+            <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-slate-700">Password</label>
+            <input
+              id="password"
+              name="password"
+              type={lihatPassword ? 'text' : 'password'}
+              placeholder="Masukkan password di sini"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
+            />
+          </div>
 
-              <button
-                type="button"
-                className="toggle-password"
-                onClick={() => setShowPassword((value) => !value)}
-                aria-label={
-                  showPassword ? 'Sembunyikan password' : 'Lihat password'
-                }
-              >
-                <EyeIcon off={!showPassword} />
-              </button>
-            </div>
+          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={lihatPassword}
+              onChange={(e) => setLihatPassword(e.target.checked)}
+              className="size-4 accent-blue-600"
+            />
+            Lihat password
+          </label>
 
-            {error && (
-              <p className="login-error" role="alert">
-                {error}
-              </p>
-            )}
+          {error && (
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>
+          )}
 
-            <button className="login-button" type="submit" disabled={loading}>
-              {loading ? 'MEMPROSES...' : 'LOGIN'}
-            </button>
-          </form>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full cursor-pointer rounded-full bg-orange-500 py-3 font-semibold text-white shadow-lg shadow-orange-200 transition hover:bg-orange-600 disabled:cursor-wait disabled:opacity-70"
+          >
+            {loading ? 'Memproses...' : 'Masuk'}
+          </button>
+        </form>
 
-          <p className="login-register">
-            Belum punya akun? <a href="/register">Daftar</a>
-          </p>
-        </section>
-      </div>
+        <p className="mt-5 text-center text-sm">
+          Belum punya akun?{' '}
+          <Link to="/register" className="font-semibold text-blue-700 hover:underline">Daftar</Link>
+        </p>
+      </section>
     </main>
   )
 }
-
-export default Login
