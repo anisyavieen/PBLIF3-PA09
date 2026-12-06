@@ -3,8 +3,9 @@ import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
+import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined'
 
-const MENU_ITEMS = [
+const MENU_ADMIN = [
   {
     to: '/dashboard/landingpage',
     label: 'Kelola Konten',
@@ -22,6 +23,15 @@ const MENU_ITEMS = [
   },
 ]
 
+const MENU_SUPER_ADMIN = [
+  {
+    to: '/dashboard',
+    label: 'Data Akun Admin',
+    icon: <PeopleAltOutlinedIcon />,
+    end: true,
+  },
+]
+
 function getStoredUser() {
   try {
     return JSON.parse(localStorage.getItem('user')) || {}
@@ -33,6 +43,9 @@ function getStoredUser() {
 function AdminSidebar({ open = false, onClose }) {
   const navigate = useNavigate()
   const user = getStoredUser()
+
+  const isSuperAdmin = user.role === 'super_admin'
+  const menuItems = isSuperAdmin ? MENU_SUPER_ADMIN : MENU_ADMIN
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -59,14 +72,17 @@ function AdminSidebar({ open = false, onClose }) {
             <ScienceOutlinedIcon className="text-orange-500" />
             <span>V-LabVerse</span>
           </div>
-          <p className="mt-1 text-sm text-sky-300">Panel Admin</p>
+          <p className="mt-1 text-sm text-sky-300">
+            {isSuperAdmin ? 'Panel Super Admin' : 'Panel Admin'}
+          </p>
         </div>
 
         <nav className="flex-1 space-y-2 p-3" aria-label="Menu utama">
-          {MENU_ITEMS.map((item) => (
+          {menuItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
+              end={item.end}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition ${
                   isActive ? 'bg-blue-600 text-white' : 'text-blue-100 hover:bg-white/10'
