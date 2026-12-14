@@ -6,6 +6,7 @@ const pool = require("./db");
 const authRoutes = require("./auth");
 const modulRoutes = require("./modul");
 const landingPageRoutes = require("./landingpage");
+const parameterRoutes = require("./parameter");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -47,6 +48,9 @@ app.use("/api", authRoutes);
 // Route CRUD modul lab
 app.use("/api/modul", modulRoutes);
 app.use("/api/landing-page", landingPageRoutes);
+
+// Route parameter laju bakar (Kelola Parameter)
+app.use("/api/parameter", parameterRoutes);
 
 // Menangani endpoint yang tidak ditemukan
 app.use((req, res) => {
