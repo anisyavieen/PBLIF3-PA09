@@ -53,6 +53,15 @@ function AdminSidebar({ open = false, onClose }) {
     navigate('/', { replace: true })
   }
 
+  const infoUser = (
+    <>
+      <strong className="block text-sm text-white">
+        {user.nama || user.name || 'Pengguna'}
+      </strong>
+      <span className="block text-xs break-all text-blue-200">{user.email || '-'}</span>
+    </>
+  )
+
   return (
     <>
       {/* Latar gelap saat menu dibuka di HP */}
@@ -97,10 +106,24 @@ function AdminSidebar({ open = false, onClose }) {
         </nav>
 
         <div className="border-t border-white/10 p-5">
-          <strong className="block text-sm text-white">
-            {user.nama || user.name || 'Pengguna'}
-          </strong>
-          <span className="block text-xs break-all text-blue-200">{user.email || '-'}</span>
+          {isSuperAdmin ? (
+            // Super admin: klik blok nama & email untuk membuka halaman profil
+            <NavLink
+              to="/dashboard/profil"
+              title="Ubah profil dan password"
+              aria-label="Buka profil super admin"
+              onClick={onClose}
+              className={({ isActive }) =>
+                `-m-2 block cursor-pointer rounded-lg p-2 transition hover:bg-white/10 ${
+                  isActive ? 'bg-white/10' : ''
+                }`
+              }
+            >
+              {infoUser}
+            </NavLink>
+          ) : (
+            <div>{infoUser}</div>
+          )}
 
           <button
             type="button"
