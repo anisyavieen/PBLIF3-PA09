@@ -19,6 +19,7 @@ import KelolaParameter from './pages/KelolaParameter.jsx'
 import HasilSimulasi from './pages/HasilSimulasi.jsx'
 import HasilSimulasiPengguna from './pages/HasilSimulasiPengguna.jsx'
 import KelolaModulBaruComingSoon from './pages/KelolaModulBaruComingSoon.jsx'
+import ProfilSuperAdmin from './pages/ProfilSuperAdmin.jsx'
 
 import './App.css'
 
@@ -85,6 +86,16 @@ export default function App() {
           <Route
             path="riwayat"
             element={<HasilSimulasi />}
+          />
+
+          {/* Profil: hanya super admin (dibuka dari blok nama di bawah sidebar) */}
+          <Route
+            path="profil"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin']}>
+                <ProfilSuperAdmin />
+              </ProtectedRoute>
+            }
           />
         </Route>
 
