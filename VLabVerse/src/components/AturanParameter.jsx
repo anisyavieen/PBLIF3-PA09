@@ -1,24 +1,22 @@
 // Aturan angka & parameter bawaan untuk fitur Kelola Parameter.
-// Dipakai bersama oleh KelolaParameter, ModalParameter, ParameterRow, dan ModalJenisPropelan.
+// Rumus yang dipakai: r = a * P^n  (r = laju bakar, P = tekanan ruang bakar, satuan Bar)
+// Hanya 3 parameter yang wajib secara rumus: a, n, P.
+// Tidak ada konsep "jenis propelan" lagi — nilainya langsung diisi di kolom Default
+// masing-masing parameter lewat ModalParameter (tombol ✎ di tiap baris).
 //
-// Bagian 1: helper angka. Pemisah desimal yang diterima titik atau koma;
-//           hasil rapikan() selalu memakai koma (sama seperti data yang sudah ada, mis. '0,35').
-// Bagian 2: parameter bawaan dengan kode tetap.
+// Dipakai bersama oleh KelolaParameter, ModalParameter, dan ParameterRow.
 
 /* =====================================================================
-   Bagian 1 — Helper angka
+   Bagian 1 — Helper angka (tidak berubah)
    ===================================================================== */
 export const isAngka = (s) => /^-?\d+([.,]\d+)?$/.test(String(s ?? '').trim())
 export const keAngka = (s) => parseFloat(String(s ?? '').trim().replace(',', '.'))
 
-// Ubah isian "jumlah desimal" (string) jadi angka. Kalau tidak valid, pakai 2 (bawaan form).
 export function desimalDari(dec) {
   const d = parseInt(String(dec ?? '').trim(), 10)
   return Number.isInteger(d) && d >= 0 ? d : 2
 }
 
-// Dipakai saat mengetik: buang karakter selain angka, minus (hanya di depan), dan satu pemisah desimal,
-// lalu potong angka desimal yang melebihi batas. dec = 0 -> pemisah tidak boleh diketik.
 export function batasiDesimal(value, dec) {
   const d = desimalDari(dec)
   let s = String(value ?? '').replace(/[^\d.,-]/g, '')
@@ -32,49 +30,48 @@ export function batasiDesimal(value, dec) {
   return `${minus}${bulat}${s[i]}${pecahan}`
 }
 
-// Dipakai saat selesai mengisi (blur) / saat simpan: samakan jumlah desimalnya. '5' dengan dec 2 -> '5,00'.
-// Kalau isinya bukan angka, dikembalikan apa adanya (biar ditangkap validasi).
 export function rapikan(value, dec) {
   if (!isAngka(value)) return value
   const hasil = keAngka(value).toFixed(desimalDari(dec)).replace('.', ',')
-  return hasil.replace(/^-(0(,0+)?)$/, '$1') // hindari "-0,00"
+  return hasil.replace(/^-(0(,0+)?)$/, '$1')
 }
 
 /* =====================================================================
-   Bagian 2 — Parameter bawaan
-   Tiap parameter bawaan punya KODE TETAP (disimpan di field `kode`), jadi perhitungan tidak lagi
-   bergantung pada nama maupun urutan parameter. Satuan dan jumlah desimalnya terkunci,
-   karena rumus mengharapkan satuan ini: Pc dalam MPa, Ab dalam cm², Wb dalam mm, ρ dalam kg/m³.
-   Keenamnya wajib ada: tidak bisa dihapus, dan kalau hilang dari data lama akan dipulihkan.
+   Bagian 2 — Parameter bawaan (flat, tanpa jenis propelan)
+   Kode internal tekanan tetap "pc", label yang ditampilkan "P", sesuai rumus r = a·Pⁿ.
    ===================================================================== */
 export const KODE_BAWAAN = {
   a: { satuan: '', desimal: '2' },
   n: { satuan: '', desimal: '3' },
-  rho: { satuan: 'kg/m³', desimal: '0' },
-  pc: { satuan: 'MPa', desimal: '1' },
-  ab: { satuan: 'cm²', desimal: '0' },
-  wb: { satuan: 'mm', desimal: '1' },
+  pc: { satuan: 'Bar', desimal: '1' },
 }
 
-// Isian awal tiap parameter bawaan (dipakai saat data pertama kali dibuat atau saat parameter dipulihkan).
-// grup = urutan grup tempatnya (0 = Parameter Propelan, 1 = Kondisi Pembakaran).
 const NAMA_GRUP = ['Parameter Propelan', 'Kondisi Pembakaran']
 const PARAM_BAWAAN = {
-  a: { grup: 0, name: 'Koefisien laju bakar (a)', desc: 'Satuan mm/s per MPa^n. Makin besar, propelan terbakar makin cepat.', min: '0', def: '5', max: '20' },
-  n: { grup: 0, name: 'Eksponen tekanan (n)', desc: 'Makin besar, laju bakar makin sensitif terhadap perubahan tekanan.', min: '0', def: '0,35', max: '1' },
-  rho: { grup: 0, name: 'Massa jenis (ρ)', desc: 'Makin besar, laju aliran massa dan massa terbakar makin besar.', min: '1000', def: '1750', max: '2200' },
-  pc: { grup: 1, name: 'Tekanan ruang bakar (Pc)', desc: 'Dianggap tetap selama pembakaran. Makin tinggi, laju bakar makin cepat.', min: '0,1', def: '6', max: '10' },
-  ab: { grup: 1, name: 'Luas permukaan bakar (Ab)', desc: 'Makin luas, gas yang dihasilkan tiap detik makin banyak.', min: '1', def: '100', max: '200' },
-  wb: { grup: 1, name: 'Ketebalan web (Wb)', desc: 'Jarak yang harus dibakar sampai propelan habis. Makin tebal, waktu bakar makin lama.', min: '5', def: '12,5', max: '60' },
+  a: {
+    grup: 0,
+    name: 'Koefisien laju bakar (a)',
+    desc: 'Nilai tetap hasil kalibrasi pengujian pembakaran. Makin besar, propelan terbakar makin cepat.',
+    min: '0,1', def: '0,306', max: '5',
+  },
+  n: {
+    grup: 0,
+    name: 'Eksponen tekanan (n)',
+    desc: 'Nilai tetap hasil kalibrasi. Makin besar, laju bakar makin sensitif terhadap perubahan tekanan.',
+    min: '0', def: '0,5', max: '1',
+  },
+  pc: {
+    grup: 1,
+    name: 'Tekanan (P)',
+    desc: 'Satu-satunya variabel yang memengaruhi laju bakar dalam rumus r = a·Pⁿ. Rentang ini jadi batas slider yang bisa diatur pengguna saat simulasi.',
+    min: '10', def: '69', max: '200',
+  },
 }
 
-// Data lama belum punya `kode`. Dikenali dalam dua tahap, tiap kode hanya diberikan ke satu parameter:
-// 1) simbol di akhir nama, mis. "Koefisien laju bakar (a)"
-// 2) kalau nama sudah diubah dan simbolnya hilang, lewat kata kunci di nama, mis. "web" atau "tebal" untuk Wb
-const KODE_DARI_SIMBOL = { a: 'a', n: 'n', 'ρ': 'rho', rho: 'rho', pc: 'pc', ab: 'ab', wb: 'wb' }
+// Dikenali dari nama kalau data lama belum punya `kode`.
+const KODE_DARI_SIMBOL = { a: 'a', n: 'n', p: 'pc', pc: 'pc' }
 const KATA_KUNCI = [
-  ['a', 'koefisien'], ['n', 'eksponen'], ['rho', 'massa jenis'],
-  ['pc', 'tekanan'], ['ab', 'luas'], ['wb', 'web'], ['wb', 'tebal'],
+  ['a', 'koefisien'], ['n', 'eksponen'], ['pc', 'tekanan'],
 ]
 
 const dariSimbol = (nama) => {
@@ -103,7 +100,6 @@ export function tandaiKode(groups) {
   return tahap(dariKataKunci)(tahap(dariSimbol)(groups))
 }
 
-// Satu parameter: paksa satuan & desimal bawaan, lalu rapikan min/default/maks sesuai jumlah desimalnya.
 export function lengkapiParam(p) {
   const tetap = p.kode ? KODE_BAWAAN[p.kode] : null
   const unit = tetap ? tetap.satuan : p.unit ?? ''
@@ -111,29 +107,15 @@ export function lengkapiParam(p) {
   return { ...p, unit, dec, min: rapikan(p.min, dec), def: rapikan(p.def, dec), max: rapikan(p.max, dec) }
 }
 
-// Seluruh data: semua parameter dilengkapi, nilai tiap jenis propelan ikut dirapikan
-// sesuai jumlah desimal parameternya.
-export function normalisasiData(groups, types) {
+export function normalisasiData(groups) {
   const g2 = groups.map((g) => ({ ...g, params: (g.params || []).map(lengkapiParam) }))
-  const dec = {}
-  g2.forEach((g) => g.params.forEach((p) => { dec[p.id] = p.dec }))
-  const t2 = types.map((t) => {
-    const vals = {}
-    for (const [id, v] of Object.entries(t.vals || {})) {
-      vals[id] = dec[id] !== undefined && String(v ?? '').trim() !== '' ? rapikan(v, dec[id]) : v
-    }
-    return { ...t, vals }
-  })
-  return { groups: g2, types: t2 }
+  return { groups: g2 }
 }
 
-// Menyiapkan data yang dimuat (atau data kosong untuk pertama kali):
-// 1) beri kode ke parameter bawaan, 2) buang parameter di luar rumus (dan grup yang jadi kosong),
-// 3) pulihkan parameter bawaan yang hilang, 4) kunci satuan & desimal lalu rapikan angkanya.
-// buatId = fungsi pembuat id baru. Panggil siapkanData([], types, buatId) untuk data awal.
-export function siapkanData(groups, types, buatId) {
+// buatId = fungsi pembuat id baru. Panggil siapkanData([], buatId) untuk data awal.
+export function siapkanData(groups, buatId) {
   let g = tandaiKode(groups)
-    .map((gr) => ({ ...gr, params: (gr.params || []).filter((p) => p.kode) }))
+    .map((gr) => ({ ...gr, params: (gr.params || []).filter((p) => p.kode && KODE_BAWAAN[p.kode]) }))
     .filter((gr) => gr.params.length > 0)
 
   const ada = new Set(g.flatMap((gr) => gr.params.map((p) => p.kode)))
@@ -146,12 +128,12 @@ export function siapkanData(groups, types, buatId) {
     const baru = { id: buatId(), kode, ...isi }
     g = g.map((gr, i) => (i === grup ? { ...gr, params: [...gr.params, baru] } : gr))
   }
-  return normalisasiData(g, types)
+  return normalisasiData(g).groups
 }
 
-// Untuk halaman Uji Coba: ambil parameter lewat kode, bukan urutan.
-//   const p = ambilByKode(data.groups)
-//   p.pc.def  // nilai default tekanan ruang bakar
+// Untuk halaman UjiCoba.jsx: ambil parameter lewat kode.
+//   const p = ambilByKode(groups)
+//   const r = p.a.def * Math.pow(nilaiPpilihanUser, p.n.def)
 export function ambilByKode(groups) {
   const hasil = {}
   groups.forEach((g) => (g.params || []).forEach((p) => { if (p.kode) hasil[p.kode] = p }))
