@@ -1,0 +1,145 @@
+.motor-svg {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  overflow: visible;
+}
+
+/* Gas panas meredup saat simulasi tidak berjalan (mendingin) */
+.motor-svg .gas {
+  opacity: 0.35;
+  transition: opacity 0.8s ease;
+}
+
+.motor-running .gas {
+  opacity: 1;
+}
+
+/* Permukaan terbakar */
+.motor-svg .flame-front {
+  opacity: 0;
+}
+
+.motor-running .flame-front {
+  opacity: 1;
+  animation: front-flicker 0.14s infinite alternate;
+}
+
+/* Partikel gas mengalir ke nozzle */
+.motor-svg .gas-particle {
+  opacity: 0;
+}
+
+.motor-running .gas-particle {
+  animation: gas-flow 0.9s linear infinite;
+}
+
+/* Semburan di belakang nozzle */
+.motor-svg .plume,
+.motor-svg .smoke {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.motor-running .plume {
+  opacity: 1;
+}
+
+.motor-svg .plume-layer {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.motor-running .plume-outer {
+  animation: plume-flicker 0.16s infinite alternate ease-in-out;
+}
+
+.motor-running .plume-mid {
+  animation: plume-flicker 0.12s 0.05s infinite alternate ease-in-out;
+}
+
+.motor-running .plume-core {
+  animation: plume-flicker 0.1s 0.02s infinite alternate ease-in-out;
+}
+
+.motor-svg .diamond {
+  opacity: 0;
+}
+
+.motor-running .diamond {
+  animation: diamond-pulse 0.18s infinite alternate;
+}
+
+.motor-running .diamond-2 {
+  animation-delay: 0.06s;
+}
+
+.motor-running .diamond-3 {
+  animation-delay: 0.12s;
+}
+
+.motor-running .smoke {
+  animation: smoke-drift 2.4s linear infinite;
+}
+
+@keyframes front-flicker {
+  from {
+    filter: brightness(0.9);
+  }
+  to {
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes gas-flow {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(230px);
+    opacity: 0;
+  }
+}
+
+@keyframes plume-flicker {
+  from {
+    transform: scale(0.94, 0.92);
+  }
+  to {
+    transform: scale(1.06, 1.06);
+  }
+}
+
+@keyframes diamond-pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+@keyframes smoke-drift {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(150px, -34px) scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motor-svg * {
+    animation: none !important;
+  }
+}

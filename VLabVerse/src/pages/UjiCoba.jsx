@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react' // BARU: tambah useRef
-import { MenuItem, Select } from '@mui/material'
 import Navbar from '../components/Navbar.jsx'
 import { simpanHasilSimulasi } from '../components/RiwayatSimulasi.jsx' // BARU
-import './UjiCoba.css'
 import PopUpHasilSimulasi from "../components/PopUpHasilSimulasi";
+import AnimasiPembakaran from '../components/AnimasiPembakaran.jsx'
 
 
 const DEFAULTS = {
@@ -16,64 +15,58 @@ const DEFAULTS = {
   web: 12.5,
 }
 
-const STORAGE_KEY = 'vlab_laju_bakar'
+const API_PARAMETER = 'http://localhost:3000/api/parameter'
 
-// Membaca data propelan dari KelolaParameter
+// Mengolah respons API { groups: [{ params: [{ kode, min, def, max }] }] }
+// menjadi batas slider (min/maks) dan nilai default per kode parameter.
+function olahDataParameter(data) {
+  const batas = {}
+  const nilaiDefault = {}
+  const angka = (value) => Number(String(value).replace(',', '.'))
 
-function bacaDataPropelan() {
-  try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
-
-    if (!data || !Array.isArray(data.types)) {
-      return { types: [], params: {}, batas: {} }
-    }
-
-    // Ambil keenam parameter dari seluruh grup
-    const parameter = (data.groups || []).flatMap(
-      (group) => group.params || []
-    )
-
-    const hasil = {}
-    const batas = {}
-
-    parameter.forEach((p) => {
+  ;(data?.groups || []).forEach((group) => {
+    ;(group.params || []).forEach((p) => {
       if (!p.kode) return
 
-      batas[p.kode] = {
-        min: Number(String(p.min).replace(',', '.')),
-        max: Number(String(p.max).replace(',', '.')),
+      const min = angka(p.min)
+      const max = angka(p.max)
+      const def = angka(p.def)
+
+      if (Number.isFinite(min) && Number.isFinite(max)) {
+        batas[p.kode] = { min, max }
+      }
+      if (Number.isFinite(def)) {
+        nilaiDefault[p.kode] = def
       }
     })
+  })
 
-    data.types.forEach((jenis) => {
-      const nilai = {}
-
-      parameter.forEach((p) => {
-        if (!p.kode) return
-
-        const value = jenis.vals?.[p.id]
-        const angka =
-          value !== undefined && String(value).trim() !== ''
-            ? value
-            : p.def
-
-        nilai[p.kode] = Number(String(angka).replace(',', '.'))
-      })
-
-      hasil[jenis.name] = nilai
-    })
-
-    return {
-      types: data.types,
-      params: hasil,
-      batas,
-    }
-  } catch (error) {
-    console.error('Gagal membaca data propelan:', error)
-    return { types: [], params: {}, batas: {} }
-  }
+  return { batas, nilaiDefault }
 }
 
+// SEMENTARA: dipakai selama API /api/parameter belum jadi. Hapus kalau database sudah siap.
+const PARAMETER_DUMMY = {
+  groups: [
+    {
+      params: [
+        { kode: 'a', min: 1, def: 5, max: 10 },
+        { kode: 'n', min: 0.1, def: 0.35, max: 0.8 },
+        { kode: 'pc', min: 1, def: 6, max: 12 },
+      ],
+    },
+  ],
+}
+
+async function muatParameter() {
+  try {
+    const response = await fetch(API_PARAMETER)
+    if (!response.ok) return olahDataParameter(PARAMETER_DUMMY)
+    return olahDataParameter(await response.json())
+  } catch (error) {
+    console.error('Gagal memuat parameter, memakai data dummy:', error)
+    return olahDataParameter(PARAMETER_DUMMY)
+  }
+}
 
 const format = (number, digits = 2) =>
   number.toLocaleString('id-ID', {
@@ -85,7 +78,7 @@ export default function UjiCoba() {
   const [params, setParams] = useState(DEFAULTS)
   const [running, setRunning] = useState(false)
   const [elapsed, setElapsed] = useState(0)
-  const [dataPropelan, setDataPropelan] = useState(bacaDataPropelan)
+  const [dataParameter, setDataParameter] = useState({ batas: {}, nilaiDefault: {} })
   const [modules, setModules] = useState([])
   const [selectedModule, setSelectedModule] = useState('')
   const [showResult, setShowResult] = useState(false)
@@ -105,7 +98,7 @@ export default function UjiCoba() {
   const consumed = Math.min(params.web, burnRate * visualTime)
   const remaining = Math.max(0, params.web - consumed)
   const progress = params.web > 0 ? consumed / params.web : 0
-  const batas = dataPropelan.batas
+  const batas = dataParameter.batas
 
   const ambilBatas = (kode, jenis) =>
     batas[kode]?.[jenis] ?? DEFAULTS[
@@ -170,27 +163,37 @@ export default function UjiCoba() {
     loadModules()
   }, [])      
 
+  // Ambil batas & nilai default dari API (sama dengan halaman Kelola Parameter)
   useEffect(() => {
-    const perbaruiData = () => {
-      setDataPropelan(bacaDataPropelan())
+    let aktif = true
+
+    const perbaruiData = async () => {
+      const baru = await muatParameter()
+      if (!aktif) return
+
+      // objek tidak diganti kalau isinya sama, supaya slider tidak ter-reset
+      setDataParameter((previous) =>
+        JSON.stringify(previous) === JSON.stringify(baru) ? previous : baru
+      )
     }
 
-    window.addEventListener('storage', perbaruiData)
+    perbaruiData()
+
     window.addEventListener('focus', perbaruiData)
     window.addEventListener('vlab-propelan-updated', perbaruiData)
 
     return () => {
-      window.removeEventListener('storage', perbaruiData)
+      aktif = false
       window.removeEventListener('focus', perbaruiData)
       window.removeEventListener('vlab-propelan-updated', perbaruiData)
     }
   }, [])
 
-
+  // Terapkan nilai default dari API ke slider
   useEffect(() => {
-    const nilai = dataPropelan.params[params.propellant]
+    const nilai = dataParameter.nilaiDefault
 
-    if (!nilai) return
+    if (Object.keys(nilai).length === 0) return
 
     setParams((previous) => ({
       ...previous,
@@ -201,7 +204,7 @@ export default function UjiCoba() {
       area: nilai.ab ?? previous.area,
       web: nilai.wb ?? previous.web,
     }))
-  }, [dataPropelan])
+  }, [dataParameter])
 
   // simpan ke riwayat (dibaca halaman admin "Hasil Simulasi")
   // begitu pembakaran selesai sampai propelan habis.
@@ -275,337 +278,263 @@ export default function UjiCoba() {
     (modulTerpilih?.nama ?? modulTerpilih?.name ?? '').toLowerCase() ===
     'laju bakar'
 
+  const kartu =
+    'rounded-3xl border border-blue-100 bg-white p-6 shadow-xl shadow-blue-200/50 sm:p-8'
+  const judulSeksi = 'text-lg font-bold text-blue-950'
+  const garisAksen = 'mt-2 mb-5 h-1 w-10 rounded-full bg-orange-500'
+
   return (
-    <div className="uji-page">
+    <div className="min-h-screen bg-linear-to-br from-white via-blue-50 to-blue-100 font-sans text-sm text-slate-600">
       <Navbar />
 
-      <main className="uji-main">
-        <div className="module-select-wrap">
-        <Select
-          size="small"
-          value={selectedModule}
-          onChange={(event) => setSelectedModule(event.target.value)}
-          className="module-select"
-          aria-label="Pilih modul simulasi"
-          displayEmpty
-          MenuProps={{
-            PaperProps: {
-              className: 'module-menu-paper',
-            },
-          }}
-        >
-          {modules.length > 0 ? (
-            modules.map((item) => (
-              <MenuItem
-                key={item.id ?? item._id}
-                value={String(item.id ?? item._id)}
-              >
-                Modul {item.nama ?? item.name}
-              </MenuItem>
-            ))
-          ) : (
-            <MenuItem value="" disabled>
-              Belum ada modul aktif
-            </MenuItem>
-          )}
-        </Select>
-      </div>
-
-      {isModulLajuBakar ? (
-        <>
-        <section className="parameter-section">
-          <h2><span>⚙</span> PARAMETER PROPELAN</h2>
-          <p className="section-subtitle">Jenis propelan</p>
-
-          <div className="propellant-options">
-          {dataPropelan.types.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`propellant-chip ${
-                params.propellant === item.name ? 'active' : ''
-              }`}
-              onClick={() => {
-                const nilai = dataPropelan.params[item.name] || {}
-
-                setParams((previous) => ({
-                  ...previous,
-                  propellant: item.name,
-                  coefficient: nilai.a ?? previous.coefficient,
-                  exponent: nilai.n ?? previous.exponent,
-                  density: nilai.rho ?? previous.density,
-                  pressure: nilai.pc ?? previous.pressure,
-                  area: nilai.ab ?? previous.area,
-                  web: nilai.wb ?? previous.web,
-                }))
-              }}
-              disabled={running}
-              aria-pressed={params.propellant === item.name}
-            >
-              {item.name}
-            </button>
-          ))}
+      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+        <div className="flex justify-center">
+          <select
+            value={selectedModule}
+            onChange={(event) => setSelectedModule(event.target.value)}
+            aria-label="Pilih modul simulasi"
+            className="w-64 cursor-pointer rounded-full border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-950 shadow-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
+          >
+            {modules.length > 0 ? (
+              modules.map((item) => (
+                <option
+                  key={item.id ?? item._id}
+                  value={String(item.id ?? item._id)}
+                >
+                  Modul {item.nama ?? item.name}
+                </option>
+              ))
+            ) : (
+              <option value="" disabled>
+                Belum ada modul aktif
+              </option>
+            )}
+          </select>
         </div>
 
-          <div className="parameter-list">
-        <Parameter
-          label="Koefisien laju bakar (a)"
-          value={params.coefficient}
-          display={format(params.coefficient)}
-          description="Koefisien dalam model laju bakar."
-          min={ambilBatas('a', 'min')}
-          max={ambilBatas('a', 'max')}
-          step="0.1"
-          onChange={(value) => updateParam('coefficient', value)}
-          disabled={running}
-        />
+        {isModulLajuBakar ? (
+          <>
+            <section className={kartu}>
+              <h2 className={judulSeksi}>⚙ Parameter Propelan</h2>
+              <div className={garisAksen} />
+              <div className="space-y-5">
+                <NilaiTetap
+                  label="Koefisien laju bakar (a)"
+                  display={format(params.coefficient)}
+                  description="Nilai tetap hasil kalibrasi pengujian pembakaran."
+                />
 
-        <Parameter
-          label="Eksponen tekanan (n)"
-          value={params.exponent}
-          display={format(params.exponent, 3)}
-          description="Menentukan pengaruh tekanan pada model."
-          min={ambilBatas('n', 'min')}
-          max={ambilBatas('n', 'max')}
-          step="0.01"
-          onChange={(value) => updateParam('exponent', value)}
-          disabled={running}
-        />
-
-        <Parameter
-          label="Massa jenis (ρ)"
-          value={params.density}
-          display={`${format(params.density, 0)} kg/m³`}
-          description="Massa jenis propelan yang digunakan."
-          min={ambilBatas('rho', 'min')}
-          max={ambilBatas('rho', 'max')}
-          step="50"
-          onChange={(value) => updateParam('density', value)}
-          disabled={running}
-        />
-      </div>
-      </section>
-
-      <section className="condition-section">
-        <h2>Kondisi Pembakaran</h2>
-
-        <div className="parameter-list">
-          <Parameter
-            label="Tekanan ruang bakar (Pc)"
-            value={params.pressure}
-            display={`${format(params.pressure, 1)} MPa`}
-            description="Tekanan yang digunakan dalam model."
-            min={ambilBatas('pc', 'min')}
-            max={ambilBatas('pc', 'max')}
-            step="0.1"
-            onChange={(value) => updateParam('pressure', value)}
-            disabled={running}
-          />
-
-          <Parameter
-            label="Luas permukaan bakar (Ab)"
-            value={params.area}
-            display={`${format(params.area, 0)} cm²`}
-            description="Luas permukaan pembakaran propelan."
-            min={ambilBatas('ab', 'min')}
-            max={ambilBatas('ab', 'max')}
-            step="10"
-            onChange={(value) => updateParam('area', value)}
-            disabled={running}
-          />
-
-          <Parameter
-            label="Tebal propelan (Wb)"
-            value={params.web}
-            display={`${format(params.web, 1)} mm`}
-            description="Jarak pembakaran yang dimodelkan."
-            min={ambilBatas('wb', 'min')}
-            max={ambilBatas('wb', 'max')}
-            step="0.5"
-            onChange={(value) => updateParam('web', value)}
-            disabled={running}
-          />
-          </div>
-        </section>
-
-        <div className="simulation-actions">
-          <button
-            className="btn-start"
-            onClick={startSimulation}
-            disabled={running || remaining <= 0}
-          >
-            {running ? 'Simulasi berjalan...' : 'Jalankan simulasi'}
-          </button>
-          <button className="btn-reset" onClick={resetSimulation}>
-            Reset
-          </button>
-          <button
-            className="btn-result"
-            onClick={() => {
-              if (!running && elapsed > 0 && progress >= 0.999) {
-                setShowPopup(true)
-              }
-            }}
-            disabled={running || progress < 0.999}
-          >
-            Lihat hasil
-          </button>
-        </div>
-
-        <section className="burn-section">
-          <h2><span>✦</span> ANIMASI PEMBAKARAN</h2>
-
-          <div className="burn-stage">
-            <div className="burn-label">
-              {running
-                ? 'Simulasi sedang berjalan'
-                : remaining <= 0
-                  ? 'Simulasi selesai'
-                  : elapsed > 0
-                    ? 'Simulasi dijeda'
-                    : 'Propelan siap disimulasikan'}
-            </div>
-
-            <div
-              className={`propellant-visual ${running ? 'is-burning' : ''}`}
-              style={{
-                '--burn-progress': progress,
-                '--burn-percent': `${progress * 100}%`,
-                '--burn-offset': `${progress * 130}px`,
-              }}
-              aria-label={`Visualisasi pembakaran propelan, ${format(remaining)} mm tersisa`}
-              role="img"
-            >
-              <div className="propellant-body">
-                <div className="propellant-core" />
-                <div className="burned-section" />
-                <div className="burn-front" />
-
-                <div className="ember ember-one" />
-                <div className="ember ember-two" />
-                <div className="ember ember-three" />
-              </div>
-
-              <div className="burn-glow" />
-              <div className="burn-ash ash-one" />
-              <div className="burn-ash ash-two" />
-            </div>
-
-            <div className="burn-caption">
-              <span>0%</span>
-              <div className="progress-track">
-                <div
-                  className="progress-fill"
-                  style={{ width: `${progress * 100}%` }}
+                <NilaiTetap
+                  label="Eksponen tekanan (n)"
+                  display={format(params.exponent, 3)}
+                  description="Nilai tetap hasil kalibrasi pengujian pembakaran."
                 />
               </div>
-              <span>{format(progress * 100, 0)}%</span>
-            </div>
-          </div>
+            </section>
 
-          <div className="simulation-stats">
-            <div className="stat-card">
-              <h3>Waktu</h3>
-              <p>{format(elapsed, 3)} s</p>
+            <section className={kartu}>
+              <h2 className={judulSeksi}>Kondisi Pembakaran</h2>
+              <div className={garisAksen} />
+
+              <div className="space-y-5">
+                <Parameter
+                  label="Tekanan ruang bakar (Pc)"
+                  value={params.pressure}
+                  display={`${format(params.pressure, 1)} MPa`}
+                  description="Tekanan yang digunakan dalam model."
+                  min={ambilBatas('pc', 'min')}
+                  max={ambilBatas('pc', 'max')}
+                  step="0.1"
+                  onChange={(value) => updateParam('pressure', value)}
+                  disabled={running}
+                />
+              </div>
+            </section>
+
+            <div className="flex flex-wrap justify-center gap-3">
+              <button
+                className="cursor-pointer rounded-full bg-orange-500 px-6 py-3 font-semibold text-white shadow-lg shadow-orange-200 transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={startSimulation}
+                disabled={running || remaining <= 0}
+              >
+                {running ? 'Simulasi berjalan...' : 'Jalankan simulasi'}
+              </button>
+              <button
+                className="cursor-pointer rounded-full border border-red-300 bg-white px-6 py-3 font-semibold text-red-600 transition hover:bg-red-50"
+                onClick={resetSimulation}
+              >
+                Reset
+              </button>
+              <button
+                className="cursor-pointer rounded-full border border-blue-300 bg-white px-6 py-3 font-semibold text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={() => {
+                  if (!running && elapsed > 0 && progress >= 0.999) {
+                    setShowPopup(true)
+                  }
+                }}
+                disabled={running || progress < 0.999}
+              >
+                Lihat hasil
+              </button>
             </div>
-            <div className="stat-card">
-              <h3>Propelan tersisa</h3>
-              <p className="remaining-value">
-                {format(remaining, 2)} mm
+
+            <section className={kartu}>
+              <h2 className={judulSeksi}>✦ Animasi Pembakaran</h2>
+              <div className={garisAksen} />
+
+              <div className="flex min-h-64 flex-col items-center justify-center overflow-hidden rounded-2xl bg-blue-50/60 px-4 py-6">
+                <div className="mb-6 text-xs font-medium text-slate-500">
+                  {running
+                    ? 'Simulasi sedang berjalan'
+                    : remaining <= 0
+                      ? 'Simulasi selesai'
+                      : elapsed > 0
+                        ? 'Simulasi dijeda'
+                        : 'Propelan siap disimulasikan'}
+                </div>
+
+               <AnimasiPembakaran progress={progress} running={running} sisa={format(remaining)} />
+
+                <div className="mt-6 flex w-full max-w-xs items-center gap-3 text-xs text-slate-500">
+                  <span>0%</span>
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-blue-100">
+                    <div
+                      className="h-full bg-linear-to-r from-amber-400 to-red-500 transition-[width] duration-150 ease-linear"
+                      style={{ width: `${progress * 100}%` }}
+                    />
+                  </div>
+                  <span>{format(progress * 100, 0)}%</span>
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-3 gap-3 sm:gap-5">
+                <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
+                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">Waktu</h3>
+                  <p className="text-base font-bold text-blue-950 tabular-nums sm:text-xl">
+                    {format(elapsed, 3)} s
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
+                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">Propelan tersisa</h3>
+                  <p className="text-base font-bold text-red-600 tabular-nums sm:text-xl">
+                    {format(remaining, 2)} mm
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
+                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">Laju bakar</h3>
+                  <p className="text-base font-bold text-blue-950 tabular-nums sm:text-xl">
+                    {format(burnRate, 2)} mm/s
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-4 text-center text-xs leading-relaxed text-slate-400">
+                Visualisasi diperlambat agar proses pembakaran mudah diamati.
+                Waktu animasi berbeda dari waktu fisik sebenarnya.
               </p>
-            </div>
-            <div className="stat-card">
-              <h3>Laju bakar</h3>
-              <p>{format(burnRate, 2)} mm/s</p>
-            </div>
+            </section>
+
+            {showResult && (
+              <section className={`${kartu} leading-8`}>
+                <h2 className={judulSeksi}>Hasil Simulasi</h2>
+                <div className={garisAksen} />
+                <p>Jenis propelan: <strong>{params.propellant}</strong></p>
+                <p>Waktu simulasi: <strong>{format(elapsed, 3)} s</strong></p>
+                <p>Propelan tersisa: <strong>{format(remaining, 2)} mm</strong></p>
+                <p>Laju bakar model: <strong>{format(burnRate, 2)} mm/s</strong></p>
+                <p>Progres pembakaran: <strong>{format(progress * 100, 1)}%</strong></p>
+                <button
+                  className="mt-4 cursor-pointer rounded-full border border-blue-300 bg-white px-5 py-2 font-semibold text-blue-700 transition hover:bg-blue-50"
+                  onClick={() => {
+                    const text = [
+                      'HASIL SIMULASI V-LABVERSE',
+                      `Propelan: ${params.propellant}`,
+                      `Waktu: ${format(elapsed, 3)} s`,
+                      `Propelan tersisa: ${format(remaining, 2)} mm`,
+                      `Laju bakar model: ${format(burnRate, 2)} mm/s`,
+                      `Progres: ${format(progress * 100, 1)}%`,
+                    ].join('\n')
+                    const blob = new Blob([text], { type: 'text/plain' })
+                    const url = URL.createObjectURL(blob)
+                    const link = document.createElement('a')
+                    link.href = url
+                    link.download = 'hasil-simulasi.txt'
+                    link.click()
+                    URL.revokeObjectURL(url)
+                  }}
+                >
+                  Unduh hasil
+                </button>
+              </section>
+            )}
+
+            <PopUpHasilSimulasi
+              open={showPopup}
+              onClose={() => setShowPopup(false)}
+              hasilSimulasi={dataHasilSimulasi}
+            />
+          </>
+        ) : (
+          <div className={`${kartu} flex min-h-80 flex-col items-center justify-center text-center`}>
+            <h2 className="mb-3 text-2xl font-bold text-blue-950">
+              Modul Sedang Dikembangkan
+            </h2>
+            <p className="text-slate-500">
+              Modul ini sedang dalam tahap pengembangan.
+              Nantikan fitur selanjutnya!
+            </p>
           </div>
-
-          <p className="simulation-note">
-            Visualisasi diperlambat agar proses pembakaran mudah diamati.
-            Waktu animasi berbeda dari waktu fisik sebenarnya.
-          </p>
-        </section>
-
-        {showResult && (
-          <section className="result-panel">
-            <h2>Hasil Simulasi</h2>
-            <p>Jenis propelan: <strong>{params.propellant}</strong></p>
-            <p>Waktu simulasi: <strong>{format(elapsed, 3)} s</strong></p>
-            <p>Propelan tersisa: <strong>{format(remaining, 2)} mm</strong></p>
-            <p>Laju bakar model: <strong>{format(burnRate, 2)} mm/s</strong></p>
-            <p>Progres pembakaran: <strong>{format(progress * 100, 1)}%</strong></p>
-            <button
-              className="btn-result"
-              onClick={() => {
-                const text = [
-                  'HASIL SIMULASI V-LABVERSE',
-                  `Propelan: ${params.propellant}`,
-                  `Waktu: ${format(elapsed, 3)} s`,
-                  `Propelan tersisa: ${format(remaining, 2)} mm`,
-                  `Laju bakar model: ${format(burnRate, 2)} mm/s`,
-                  `Progres: ${format(progress * 100, 1)}%`,
-                ].join('\n')
-                const blob = new Blob([text], { type: 'text/plain' })
-                const url = URL.createObjectURL(blob)
-                const link = document.createElement('a')
-                link.href = url
-                link.download = 'hasil-simulasi.txt'
-                link.click()
-                URL.revokeObjectURL(url)
-              }}
-            >
-              Unduh hasil
-            </button>
-          </section>
         )}
-        <PopUpHasilSimulasi
-          open={showPopup}
-          onClose={() => setShowPopup(false)}
-          hasilSimulasi={dataHasilSimulasi}
-        />
-        </>
-      ) : (
-        <div className="module-development">
-          <h2>Modul Sedang Dikembangkan</h2>
-          <p>
-            Modul ini sedang dalam tahap pengembangan.
-            Nantikan fitur selanjutnya!
-          </p>
-        </div>
-      )}
       </main>
     </div>
   )
 }
 
-  function Parameter({
-    label,
-    value,
-    display,
-    description,
-    min,
-    max,
-    step,
-    onChange,
-    disabled,
-  }) {
-    return (
-      <div className="parameter-item">
-        <div className="parameter-heading">
-          <label>{label}</label>
-          <span>{display}</span>
-        </div>
-        <input
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          disabled={disabled}
-          aria-label={label}
-        />
-        <p>{description}</p>
+function Parameter({
+  label,
+  value,
+  display,
+  description,
+  min,
+  max,
+  step,
+  onChange,
+  disabled,
+}) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between gap-4">
+        <label className="font-semibold text-slate-700">{label}</label>
+        <span className="rounded-full bg-blue-50 px-3 py-0.5 font-semibold whitespace-nowrap text-blue-800 tabular-nums">
+          {display}
+        </span>
       </div>
-    )
-  }
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        disabled={disabled}
+        aria-label={label}
+        className="block w-full cursor-pointer accent-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
+      />
+      <p className="mt-1 text-xs leading-relaxed text-slate-400">{description}</p>
+    </div>
+  )
+}
+
+function NilaiTetap({ label, display, description }) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between gap-4">
+        <span className="font-semibold text-slate-700">{label}</span>
+        <span className="rounded-full bg-slate-100 px-3 py-0.5 font-semibold whitespace-nowrap text-slate-700 tabular-nums">
+          {display}
+        </span>
+      </div>
+      <p className="text-xs leading-relaxed text-slate-400">{description}</p>
+    </div>
+  )
+}
