@@ -114,6 +114,12 @@ router.post("/register", async (req, res) => {
       });
     }
 
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      return res.status(400).json({
+        message: "Password harus mengandung kombinasi huruf dan angka.",
+      });
+    }
+
     const hash = await bcrypt.hash(password, 12);
 
     // role ditentukan server, bukan dari form

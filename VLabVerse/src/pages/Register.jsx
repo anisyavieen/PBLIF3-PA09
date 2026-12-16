@@ -6,11 +6,19 @@ const API_URL = 'http://localhost:3000/api/register'
 const kolom = [
   { name: 'nama', label: 'Nama Lengkap', type: 'text', placeholder: 'Masukkan nama lengkap', autoComplete: 'name', maxLength: 100 },
   { name: 'email', label: 'Email', type: 'email', placeholder: 'contoh@email.com', autoComplete: 'email', maxLength: 100 },
-  { name: 'password', label: 'Password', type: 'password', placeholder: 'Minimal 8 karakter', autoComplete: 'new-password', minLength: 8 },
+  { name: 'password', label: 'Password', type: 'password', placeholder: 'Min. 8 karakter, huruf dan angka', autoComplete: 'new-password', minLength: 8 },
   { name: 'konfirmasi', label: 'Ulangi Password', type: 'password', placeholder: 'Ketik ulang password', autoComplete: 'new-password', minLength: 8 },
 ]
 
 const formKosong = { nama: '', email: '', password: '', konfirmasi: '' }
+
+const cekFormatPassword = (password) => {
+  if (password.length < 8) return 'Password minimal 8 karakter.'
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return 'Password harus mengandung kombinasi huruf dan angka.'
+  }
+  return ''
+}
 
 export default function Register() {
   const [form, setForm] = useState(formKosong)
@@ -32,8 +40,9 @@ export default function Register() {
       return
     }
 
-    if (form.password.length < 8) {
-      setError('Password minimal 8 karakter.')
+    const pesanPassword = cekFormatPassword(form.password)
+    if (pesanPassword) {
+      setError(pesanPassword)
       return
     }
 
@@ -110,6 +119,18 @@ export default function Register() {
                   required
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
                 />
+                {name === 'password' && (
+                  <>
+                    <p className="mt-1.5 text-xs text-slate-500">
+                      Minimal 8 karakter, kombinasi huruf dan angka.
+                    </p>
+                    {form.password && !cekFormatPassword(form.password) && !/[^A-Za-z0-9]/.test(form.password) && (
+                      <p className="mt-1 text-xs text-orange-600">
+                        Disarankan menambahkan simbol (!, @, #) agar password lebih kuat.
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             ))}
 
