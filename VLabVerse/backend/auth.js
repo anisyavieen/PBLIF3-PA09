@@ -351,4 +351,80 @@ router.delete(
   }
 );
 
+// UBAH PASSWORD SUPER ADMIN
+router.put("/superadmin/password", autentikasi, khususSuperAdmin, async (req, res) => {
+  try {
+    const { passwordLama, passwordBaru, konfirmasi } = req.body;
+
+    if ([passwordLama, passwordBaru, konfirmasi].some((v) => typeof v !== "string" || !v)) {
+      return res.status(400).json({ message: "Semua kolom password wajib diisi." });
+    }
+    if (passwordBaru.length < 8 || !/[A-Za-z]/.test(passwordBaru) || !/\d/.test(passwordBaru)) {
+      return res.status(400).json({ message: "Password minimal 8 karakter, kombinasi huruf dan angka." });
+    }
+    if (passwordBaru !== konfirmasi) {
+      return res.status(400).json({ message: "Konfirmasi password tidak sama." });
+    }
+    if (passwordBaru === passwordLama) {
+      return res.status(400).json({ message: "Password baru tidak boleh sama dengan yang lama." });
+    }
+
+    const [users] = await pool.execute("SELECT password FROM users WHERE id = ?", [req.user.id]);
+    if (users.length === 0) {
+      return res.status(404).json({ message: "Akun tidak ditemukan." });
+    }
+
+    const cocok = await bcrypt.compare(passwordLama, users[0].password);
+    if (!cocok) {
+      return res.status(400).json({ message: "Password saat ini salah." });
+    }
+
+    const hash = await bcrypt.hash(passwordBaru, 12);
+    await pool.execute("UPDATE users SET password = ? WHERE id = ?", [hash, req.user.id]);
+
+    res.json({ message: "Password berhasil diubah." });
+  } catch (error) {
+    console.error("Gagal mengubah password:", error);
+    res.status(500).json({ message: "Terjadi kesalahan pada server." });
+  }
+});
+
+// UBAH NAMA & EMAIL SUPER ADMIN
+router.put("/superadmin/profil", autentikasi, khususSuperAdmin, async (req, res) => {
+  try {
+    const { nama, email } = req.body;
+
+    if (typeof nama !== "string" || typeof email !== "string" || !nama.trim() || !email.trim()) {
+      return res.status(400).json({ message: "Nama dan email wajib diisi." });
+    }
+
+    const namaBersih = nama.trim();
+    const emailBersih = email.trim().toLowerCase();
+
+    if (namaBersih.length > 100 || emailBersih.length > 100) {
+      return res.status(400).json({ message: "Nama dan email maksimal 100 karakter." });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBersih)) {
+      return res.status(400).json({ message: "Format email tidak valid." });
+    }
+
+    await pool.execute("UPDATE users SET nama = ?, email = ? WHERE id = ?", [
+      namaBersih,
+      emailBersih,
+      req.user.id,
+    ]);
+
+    res.json({
+      message: "Informasi akun berhasil diperbarui.",
+      user: { nama: namaBersih, email: emailBersih },
+    });
+  } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ message: "Email sudah digunakan akun lain." });
+    }
+    console.error("Gagal mengubah profil:", error);
+    res.status(500).json({ message: "Terjadi kesalahan pada server." });
+  }
+});
+
 module.exports = router;

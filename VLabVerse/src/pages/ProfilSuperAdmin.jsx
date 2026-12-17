@@ -6,13 +6,16 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 import Notification from '../components/Notification'
 
 /* =====================================================================
-   Halaman Profil Super Admin (tampilan saja, belum tersambung backend)
+   Halaman Profil Super Admin
    Dibuka dari blok "Super Admin VLabVerse" di bagian bawah sidebar.
    Route usulan: /dashboard/profil
    Berisi 2 bagian terpisah: Informasi Akun (nama & email) dan Ubah Password.
+   Keduanya sudah tersambung ke backend.
    ===================================================================== */
 
 const MIN_PANJANG = 8
+const API_URL = 'http://localhost:3000/api/superadmin/password'
+const PROFIL_URL = 'http://localhost:3000/api/superadmin/profil'
 
 const inputCls =
   'w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:ring-2 disabled:cursor-not-allowed disabled:bg-slate-100'
@@ -163,15 +166,25 @@ export default function ProfilSuperAdmin() {
     try {
       setSimpanProfil(true)
 
-      // TODO: sambungkan ke backend, contoh:
-      // await authFetch(`${API_URL}/api/admins/profil`, {
-      //   method: 'PUT',
-      //   body: JSON.stringify({ nama: profil.nama.trim(), email: profil.email.trim() }),
-      // })
-      // lalu perbarui data user di localStorage supaya sidebar ikut berubah.
-      await new Promise((resolve) => setTimeout(resolve, 800)) // simulasi request
+      const response = await fetch(PROFIL_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: JSON.stringify({ nama: profil.nama.trim(), email: profil.email.trim() }),
+      })
+
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.message || 'Gagal memperbarui informasi akun.')
+
+      // perbarui data user yang tersimpan di browser
+      localStorage.setItem('user', JSON.stringify({ ...getStoredUser(), ...data.user }))
 
       setNotice({ type: 'success', message: 'Informasi akun berhasil diperbarui.' })
+
+      // muat ulang supaya nama dan email di sidebar ikut berubah
+      setTimeout(() => window.location.reload(), 1200)
     } catch (error) {
       setNotice({ type: 'error', message: error.message || 'Gagal memperbarui informasi akun.' })
     } finally {
@@ -200,12 +213,21 @@ export default function ProfilSuperAdmin() {
     try {
       setSimpanPw(true)
 
-      // TODO: sambungkan ke backend, contoh:
-      // await authFetch(`${API_URL}/api/admins/ubah-password`, {
-      //   method: 'PUT',
-      //   body: JSON.stringify({ passwordLama: pw.lama, passwordBaru: pw.baru }),
-      // })
-      await new Promise((resolve) => setTimeout(resolve, 800)) // simulasi request
+      const response = await fetch(API_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: JSON.stringify({
+          passwordLama: pw.lama,
+          passwordBaru: pw.baru,
+          konfirmasi: pw.ulang,
+        }),
+      })
+
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(data.message || 'Gagal mengubah password.')
 
       resetPassword()
       setNotice({ type: 'success', message: 'Password berhasil diubah.' })
