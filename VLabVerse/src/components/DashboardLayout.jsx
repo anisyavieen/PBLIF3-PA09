@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
-import AdminSidebar from '../components/AdminSidebar'
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined'
 
 function DashboardLayout() {
@@ -21,26 +20,10 @@ function DashboardLayout() {
     return <Navigate to="/login" replace />
   }
 
-  const handleCloseSidebar = () => {
-    setSidebarOpen(false)
-  }
-
-  const pakaiAdminSidebar =
-    user.role === 'admin' || user.role === 'super_admin'
-
   return (
     <div className="flex min-h-screen w-full bg-slate-50 font-sans text-slate-800">
-      {pakaiAdminSidebar ? (
-        <AdminSidebar
-          open={sidebarOpen}
-          onClose={handleCloseSidebar}
-        />
-      ) : (
-        <Sidebar
-          open={sidebarOpen}
-          onClose={handleCloseSidebar}
-        />
-      )}
+      {/* Satu sidebar untuk semua role */}
+      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* md:pl-64 memberi ruang untuk sidebar selebar w-64 */}
       <div className="flex min-w-0 flex-1 flex-col md:pl-64">
