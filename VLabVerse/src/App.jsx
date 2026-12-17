@@ -1,9 +1,4 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
 import Register from './pages/Register.jsx'
 import Login from './pages/Login.jsx'
@@ -20,6 +15,7 @@ import HasilSimulasi from './pages/HasilSimulasi.jsx'
 import HasilSimulasiPengguna from './pages/HasilSimulasiPengguna.jsx'
 import KelolaModulBaruComingSoon from './pages/KelolaModulBaruComingSoon.jsx'
 import ProfilSuperAdmin from './pages/ProfilSuperAdmin.jsx'
+import ProfilPengguna from './pages/ProfilPengguna.jsx'
 
 import './App.css'
 
@@ -62,31 +58,11 @@ export default function App() {
           }
         >
           <Route index element={<DashboardHome />} />
-
-          <Route
-            path="landingpage"
-            element={<LandingPageAdmin />}
-          />
-
-          <Route
-            path="modul"
-            element={<ModulLab />}
-          />
-
-          <Route
-            path="modul/:id/kelola"
-            element={<KelolaParameter />}
-          />
-
-          <Route
-            path="modul/:id/kelola-baru"
-            element={<KelolaModulBaruComingSoon />}
-          />
-          
-          <Route
-            path="riwayat"
-            element={<HasilSimulasi />}
-          />
+          <Route path="landingpage" element={<LandingPageAdmin />} />
+          <Route path="modul" element={<ModulLab />} />
+          <Route path="modul/:id/kelola" element={<KelolaParameter />} />
+          <Route path="modul/:id/kelola-baru" element={<KelolaModulBaruComingSoon />} />
+          <Route path="riwayat" element={<HasilSimulasi />} />
 
           {/* Profil: hanya super admin (dibuka dari blok nama di bawah sidebar) */}
           <Route
@@ -99,7 +75,7 @@ export default function App() {
           />
         </Route>
 
-
+        {/* Halaman Pengguna */}
         <Route
           path="/pengguna"
           element={
@@ -108,14 +84,9 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          <Route
-            index
-            element={<Navigate to="riwayat" replace />}
-          />
-          <Route
-            path="riwayat"
-            element={<HasilSimulasiPengguna />}
-          />
+          <Route index element={<Navigate to="riwayat" replace />} />
+          <Route path="riwayat" element={<HasilSimulasiPengguna />} />
+          <Route path="profil" element={<ProfilPengguna />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
