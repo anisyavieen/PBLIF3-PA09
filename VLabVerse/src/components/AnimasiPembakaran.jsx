@@ -1,7 +1,8 @@
 import './AnimasiPembakaran.css'
 
-// Penampang motor roket: propelan terbakar dari sisi nozzle ke depan,
-// ruang bakar terisi gas panas, lalu gas keluar lewat nozzle.
+// Penampang motor roket (nozzle di kiri): propelan terbakar dari kiri ke kanan,
+// ruang bakar terisi gas panas, lalu gas keluar lewat nozzle ke kiri.
+// Seluruh gambar dicerminkan dengan scale(-1,1); koordinat di bawah masih dalam bentuk asli.
 // progress: 0 sampai 1 | running: true saat simulasi berjalan | sisa: teks sisa propelan (untuk aria-label)
 const KIRI = 42 // dinding depan ruang bakar
 const KANAN = 348 // pangkal nozzle
@@ -25,7 +26,7 @@ const ASAP = [
   { y: 84, delay: 1.6 },
 ]
 
-export default function AnimasiMotor({ progress = 0, running = false, sisa = '' }) {
+export default function AnimasiPembakaran({ progress = 0, running = false, sisa = '' }) {
   const p = Math.min(1, Math.max(0, progress))
   const xFront = KANAN - p * (KANAN - KIRI)
   const adaGas = p > 0.001
@@ -91,107 +92,110 @@ export default function AnimasiMotor({ progress = 0, running = false, sisa = '' 
         </clipPath>
       </defs>
 
-      {/* Semburan gas & asap di belakang nozzle */}
-      <g className="plume">
-        <path className="plume-layer plume-outer" fill="url(#motor-plume-outer)"
-          d="M440,60 C500,56 560,74 612,90 C560,106 500,124 440,120 Z" />
-        <path className="plume-layer plume-mid" fill="url(#motor-plume-mid)"
-          d="M440,68 C490,67 540,80 584,90 C540,100 490,113 440,112 Z" />
-        <path className="plume-layer plume-core" fill="url(#motor-plume-core)"
-          d="M440,76 C475,77 510,85 538,90 C510,95 475,103 440,104 Z" />
-        <ellipse className="diamond" cx="482" cy="90" rx="9" ry="5" fill="#fffaf0" />
-        <ellipse className="diamond diamond-2" cx="522" cy="90" rx="7" ry="4" fill="#fffaf0" />
-        <ellipse className="diamond diamond-3" cx="554" cy="90" rx="5" ry="3" fill="#fffaf0" />
-      </g>
-      {ASAP.map((s, i) => (
-        <circle
-          key={i}
-          className="smoke"
-          cx="446"
-          cy={s.y}
-          r="9"
-          fill="#94a3b8"
-          filter="url(#motor-soft)"
-          style={{ animationDelay: `${s.delay}s` }}
+      {/* Dicerminkan horizontal: nozzle di kiri, pembakaran bergerak kiri ke kanan */}
+      <g transform="translate(620,0) scale(-1,1)">
+        {/* Semburan gas & asap di belakang nozzle */}
+        <g className="plume">
+          <path className="plume-layer plume-outer" fill="url(#motor-plume-outer)"
+            d="M440,60 C500,56 560,74 612,90 C560,106 500,124 440,120 Z" />
+          <path className="plume-layer plume-mid" fill="url(#motor-plume-mid)"
+            d="M440,68 C490,67 540,80 584,90 C540,100 490,113 440,112 Z" />
+          <path className="plume-layer plume-core" fill="url(#motor-plume-core)"
+            d="M440,76 C475,77 510,85 538,90 C510,95 475,103 440,104 Z" />
+          <ellipse className="diamond" cx="482" cy="90" rx="9" ry="5" fill="#fffaf0" />
+          <ellipse className="diamond diamond-2" cx="522" cy="90" rx="7" ry="4" fill="#fffaf0" />
+          <ellipse className="diamond diamond-3" cx="554" cy="90" rx="5" ry="3" fill="#fffaf0" />
+        </g>
+        {ASAP.map((s, i) => (
+          <circle
+            key={i}
+            className="smoke"
+            cx="446"
+            cy={s.y}
+            r="9"
+            fill="#94a3b8"
+            filter="url(#motor-soft)"
+            style={{ animationDelay: `${s.delay}s` }}
+          />
+        ))}
+
+        {/* Casing */}
+        <path
+          d="M44,38 H348 V142 H44 Q30,142 30,128 V52 Q30,38 44,38 Z"
+          fill="url(#motor-steel)"
+          stroke="#475063"
+          strokeWidth="1"
         />
-      ))}
-
-      {/* Casing */}
-      <path
-        d="M44,38 H348 V142 H44 Q30,142 30,128 V52 Q30,38 44,38 Z"
-        fill="url(#motor-steel)"
-        stroke="#475063"
-        strokeWidth="1"
-      />
-      {[64, 112, 160, 208, 256, 304].map((x) => (
-        <g key={x}>
-          <circle cx={x} cy="45" r="1.8" fill="#566073" />
-          <circle cx={x} cy="135" r="1.8" fill="#566073" />
-        </g>
-      ))}
-
-      {/* Rongga ruang bakar & saluran nozzle */}
-      <rect x={KIRI} y={TOP} width={KANAN - KIRI} height={TINGGI} fill="#1b2333" />
-      <polygon points="348,52 385,80 440,60 440,120 385,100 348,128" fill="#1b2333" />
-
-      {/* Propelan yang tersisa */}
-      {adaPropelan && (
-        <>
-          <rect x={KIRI} y={TOP} width={xFront - KIRI} height={TINGGI} fill="url(#motor-grain)" />
-          {adaGas && (
-            <rect
-              x={Math.max(KIRI, xFront - 16)}
-              y={TOP}
-              width={Math.min(16, xFront - KIRI)}
-              height={TINGGI}
-              fill="url(#motor-char)"
-            />
-          )}
-        </>
-      )}
-
-      {/* Gas panas di ruang bakar dan nozzle */}
-      {adaGas && (
-        <>
-          <rect className="gas" x={xFront} y={TOP} width={KANAN - xFront} height={TINGGI} fill="url(#motor-gas)" />
-          <polygon className="gas" points="348,52 385,80 440,60 440,120 385,100 348,128" fill="url(#motor-gas-nozzle)" />
-
-          <g clipPath="url(#motor-clip)">
-            <g transform={`translate(${xFront},0)`}>
-              {PARTIKEL.map((q, i) => (
-                <circle
-                  key={i}
-                  className="gas-particle"
-                  cx="4"
-                  cy={q.y}
-                  r={q.r}
-                  fill="#fff3c4"
-                  style={{ animationDelay: `${q.delay}s` }}
-                />
-              ))}
-            </g>
+        {[64, 112, 160, 208, 256, 304].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="45" r="1.8" fill="#566073" />
+            <circle cx={x} cy="135" r="1.8" fill="#566073" />
           </g>
-        </>
-      )}
+        ))}
 
-      {/* Permukaan yang sedang terbakar */}
-      {adaGas && adaPropelan && (
-        <g className="flame-front" filter="url(#motor-glow)">
-          <rect x={xFront - 3} y={TOP} width="10" height={TINGGI} fill="#ff7a1a" opacity="0.7" />
-          <rect x={xFront - 1.5} y={TOP} width="4" height={TINGGI} fill="#fff3c4" />
-        </g>
-      )}
+        {/* Rongga ruang bakar & saluran nozzle */}
+        <rect x={KIRI} y={TOP} width={KANAN - KIRI} height={TINGGI} fill="#1b2333" />
+        <polygon points="348,52 385,80 440,60 440,120 385,100 348,128" fill="#1b2333" />
 
-      {/* Dinding nozzle */}
-      <polygon points="348,38 392,64 440,46 440,60 385,80 348,52" fill="url(#motor-steel)" stroke="#475063" strokeWidth="1" />
-      <polygon points="348,142 392,116 440,134 440,120 385,100 348,128" fill="url(#motor-steel)" stroke="#475063" strokeWidth="1" />
-      <rect x="343" y="34" width="9" height="112" rx="2" fill="#6b7589" stroke="#475063" strokeWidth="1" />
+        {/* Propelan yang tersisa */}
+        {adaPropelan && (
+          <>
+            <rect x={KIRI} y={TOP} width={xFront - KIRI} height={TINGGI} fill="url(#motor-grain)" />
+            {adaGas && (
+              <rect
+                x={Math.max(KIRI, xFront - 16)}
+                y={TOP}
+                width={Math.min(16, xFront - KIRI)}
+                height={TINGGI}
+                fill="url(#motor-char)"
+              />
+            )}
+          </>
+        )}
+
+        {/* Gas panas di ruang bakar dan nozzle */}
+        {adaGas && (
+          <>
+            <rect className="gas" x={xFront} y={TOP} width={KANAN - xFront} height={TINGGI} fill="url(#motor-gas)" />
+            <polygon className="gas" points="348,52 385,80 440,60 440,120 385,100 348,128" fill="url(#motor-gas-nozzle)" />
+
+            <g clipPath="url(#motor-clip)">
+              <g transform={`translate(${xFront},0)`}>
+                {PARTIKEL.map((q, i) => (
+                  <circle
+                    key={i}
+                    className="gas-particle"
+                    cx="4"
+                    cy={q.y}
+                    r={q.r}
+                    fill="#fff3c4"
+                    style={{ animationDelay: `${q.delay}s` }}
+                  />
+                ))}
+              </g>
+            </g>
+          </>
+        )}
+
+        {/* Permukaan yang sedang terbakar */}
+        {adaGas && adaPropelan && (
+          <g className="flame-front" filter="url(#motor-glow)">
+            <rect x={xFront - 3} y={TOP} width="10" height={TINGGI} fill="#ff7a1a" opacity="0.7" />
+            <rect x={xFront - 1.5} y={TOP} width="4" height={TINGGI} fill="#fff3c4" />
+          </g>
+        )}
+
+        {/* Dinding nozzle */}
+        <polygon points="348,38 392,64 440,46 440,60 385,80 348,52" fill="url(#motor-steel)" stroke="#475063" strokeWidth="1" />
+        <polygon points="348,142 392,116 440,134 440,120 385,100 348,128" fill="url(#motor-steel)" stroke="#475063" strokeWidth="1" />
+        <rect x="343" y="34" width="9" height="112" rx="2" fill="#6b7589" stroke="#475063" strokeWidth="1" />
+      </g>
 
       {/* Label */}
       <g fill="#94a3b8" fontSize="11" textAnchor="middle">
-        <text x="110" y="168">Propelan</text>
-        <text x="245" y="168">Ruang bakar</text>
-        <text x="395" y="168">Nozzle</text>
+        <text x="510" y="168">Propelan</text>
+        <text x="375" y="168">Ruang bakar</text>
+        <text x="225" y="168">Nozzle</text>
       </g>
     </svg>
   )
