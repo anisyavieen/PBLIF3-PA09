@@ -7,51 +7,61 @@ import AnimasiPembakaran from '../components/AnimasiPembakaran.jsx'
 
 const DEFAULTS = {
   propellant: 'KNSB',
-  coefficient: 5,
-  exponent: 0.35,
+  coefficient: 0.31,
+  exponent: 0.5,
   density: 1750,
-  pressure: 6,
+  pressure: 69,
   area: 100,
   web: 12.5,
 }
 
 const API_PARAMETER = 'http://localhost:3000/api/parameter'
 
-// Mengolah respons API { groups: [{ params: [{ kode, min, def, max }] }] }
-// menjadi batas slider (min/maks) dan nilai default per kode parameter.
+// Rentang cadangan slider tekanan (Bar) kalau API belum memberi batas
+const RENTANG_CADANGAN = { min: 10, max: 200 }
+
+// Animasi dibuat 2x lebih lambat dari waktu fisik supaya mudah diamati
+const SKALA_ANIMASI = 2
+
+// Mengolah respons API { groups: [{ params: [{ kode, min, def, max, unit }] }] }
+// menjadi batas slider (min/maks), nilai default, dan satuan per kode parameter.
 function olahDataParameter(data) {
   const batas = {}
   const nilaiDefault = {}
+  const satuan = {}
   const angka = (value) => Number(String(value).replace(',', '.'))
 
   ;(data?.groups || []).forEach((group) => {
     ;(group.params || []).forEach((p) => {
       if (!p.kode) return
 
+      const kode =
+        String(p.kode).toLowerCase() === 'p' ? 'pc' : String(p.kode).toLowerCase()
       const min = angka(p.min)
       const max = angka(p.max)
       const def = angka(p.def)
 
       if (Number.isFinite(min) && Number.isFinite(max)) {
-        batas[p.kode] = { min, max }
+        batas[kode] = { min, max }
       }
       if (Number.isFinite(def)) {
-        nilaiDefault[p.kode] = def
+        nilaiDefault[kode] = def
       }
+      satuan[kode] = p.unit || ''
     })
   })
 
-  return { batas, nilaiDefault }
+  return { batas, nilaiDefault, satuan }
 }
 
-// SEMENTARA: dipakai selama API /api/parameter belum jadi. Hapus kalau database sudah siap.
+// Cadangan kalau API gagal; isinya sama dengan tabel propelan_parameter
 const PARAMETER_DUMMY = {
   groups: [
     {
       params: [
-        { kode: 'a', min: 1, def: 5, max: 10 },
-        { kode: 'n', min: 0.1, def: 0.35, max: 0.8 },
-        { kode: 'pc', min: 1, def: 6, max: 12 },
+        { kode: 'a', min: '0,10', def: '0,31', max: '5,00', unit: '' },
+        { kode: 'n', min: '0,000', def: '0,500', max: '1,000', unit: '' },
+        { kode: 'pc', min: '10,0', def: '69,0', max: '200,0', unit: 'Bar' },
       ],
     },
   ],
@@ -74,11 +84,11 @@ const format = (number, digits = 2) =>
     maximumFractionDigits: digits,
   })
 
-export default function UjiCoba() {
+export default function UjiCoba({ embedded = false }) {
   const [params, setParams] = useState(DEFAULTS)
   const [running, setRunning] = useState(false)
   const [elapsed, setElapsed] = useState(0)
-  const [dataParameter, setDataParameter] = useState({ batas: {}, nilaiDefault: {} })
+  const [dataParameter, setDataParameter] = useState({ batas: {}, nilaiDefault: {}, satuan: {} })
   const [modules, setModules] = useState([])
   const [selectedModule, setSelectedModule] = useState('')
   const [showResult, setShowResult] = useState(false)
@@ -93,18 +103,16 @@ export default function UjiCoba() {
   const burnRate =
     params.coefficient * Math.pow(params.pressure, params.exponent)
 
-  // Faktor perlambatan visual agar pembakaran mudah diamati.
-  const visualTime = elapsed / 6.8
+  // visualTime = waktu pembakaran fisik. elapsed = waktu animasi (lebih lambat).
+  const visualTime = elapsed / SKALA_ANIMASI
   const consumed = Math.min(params.web, burnRate * visualTime)
   const remaining = Math.max(0, params.web - consumed)
   const progress = params.web > 0 ? consumed / params.web : 0
   const batas = dataParameter.batas
+  const satuanP = dataParameter.satuan.pc || 'Bar'
 
   const ambilBatas = (kode, jenis) =>
-    batas[kode]?.[jenis] ?? DEFAULTS[
-      { a: 'coefficient', n: 'exponent', rho: 'density',
-        pc: 'pressure', ab: 'area', wb: 'web' }[kode]
-    ]
+    batas[kode]?.[jenis] ?? RENTANG_CADANGAN[jenis]
 
   useEffect(() => {
     if (!running) return undefined
@@ -112,10 +120,10 @@ export default function UjiCoba() {
     const timer = window.setInterval(() => {
       setElapsed((previous) => {
         const next = previous + 0.1
-        if (next / 6.8 * burnRate >= params.web) {
+        if (next / SKALA_ANIMASI * burnRate >= params.web) {
           window.clearInterval(timer)
           setRunning(false)
-          return (params.web / burnRate) * 6.8
+          return (params.web / burnRate) * SKALA_ANIMASI
         }
         return next
       })
@@ -258,16 +266,14 @@ export default function UjiCoba() {
   }
 
   const dataHasilSimulasi = {
-    jenisPropelan: params.propellant,
-    koefisien: params.coefficient,
-    eksponenTekanan: params.exponent,
-    massaJenis: `${format(params.density, 0)} kg/m³`,
-    tekanan: `${format(params.pressure, 1)} MPa`,
-    luasPermukaanBakar: `${format(params.area, 0)} cm²`,
+    koefisien: format(params.coefficient),
+    eksponenTekanan: format(params.exponent, 3),
+    tekanan: `${format(params.pressure, 1)} ${satuanP}`,
     tebalPropelan: `${format(params.web, 1)} mm`,
-    waktuPembakaran: `${format(elapsed, 3)} s`,
+    waktuPembakaran: `${format(visualTime, 3)} s`,
     lajuBakar: `${format(burnRate, 2)} mm/s`,
-    progresPembakaran: `${format(progress * 100, 1)}%`
+    progresPembakaran: `${format(progress * 100, 1)}%`,
+    rumus: `r = ${format(params.coefficient)} × ${format(params.pressure, 1)}^${format(params.exponent, 3)} = ${format(burnRate, 2)} mm/s`,
   }
 
   const modulTerpilih = modules.find(
@@ -284,10 +290,10 @@ export default function UjiCoba() {
   const garisAksen = 'mt-2 mb-5 h-1 w-10 rounded-full bg-orange-500'
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-white via-blue-50 to-blue-100 font-sans text-sm text-slate-600">
-      <Navbar />
+    <div className={`${embedded ? '' : 'min-h-screen bg-linear-to-br from-white via-blue-50 to-blue-100'} font-sans text-sm text-slate-600`}>
+      {!embedded && <Navbar />}
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+      <main className={`mx-auto max-w-4xl space-y-6 ${embedded ? '' : 'px-4 py-8 sm:px-6'}`}>
         <div className="flex justify-center">
           <select
             value={selectedModule}
@@ -340,11 +346,11 @@ export default function UjiCoba() {
                 <Parameter
                   label="Tekanan ruang bakar (Pc)"
                   value={params.pressure}
-                  display={`${format(params.pressure, 1)} MPa`}
+                  display={`${format(params.pressure, 1)} ${satuanP}`}
                   description="Tekanan yang digunakan dalam model."
                   min={ambilBatas('pc', 'min')}
                   max={ambilBatas('pc', 'max')}
-                  step="0.1"
+                  step="1"
                   onChange={(value) => updateParam('pressure', value)}
                   disabled={running}
                 />
@@ -393,7 +399,7 @@ export default function UjiCoba() {
                         : 'Propelan siap disimulasikan'}
                 </div>
 
-               <AnimasiPembakaran progress={progress} running={running} sisa={format(remaining)} />
+              <AnimasiPembakaran progress={progress} running={running} sisa={format(remaining)} />
 
                 <div className="mt-6 flex w-full max-w-xs items-center gap-3 text-xs text-slate-500">
                   <span>0%</span>
@@ -411,7 +417,7 @@ export default function UjiCoba() {
                 <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
                   <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">Waktu</h3>
                   <p className="text-base font-bold text-blue-950 tabular-nums sm:text-xl">
-                    {format(elapsed, 3)} s
+                    {format(visualTime, 3)} s
                   </p>
                 </div>
                 <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
@@ -429,8 +435,8 @@ export default function UjiCoba() {
               </div>
 
               <p className="mt-4 text-center text-xs leading-relaxed text-slate-400">
-                Visualisasi diperlambat agar proses pembakaran mudah diamati.
-                Waktu animasi berbeda dari waktu fisik sebenarnya.
+                Animasi berjalan {SKALA_ANIMASI}× lebih lambat agar mudah diamati.
+                Waktu yang ditampilkan adalah waktu pembakaran sebenarnya.
               </p>
             </section>
 
@@ -439,7 +445,7 @@ export default function UjiCoba() {
                 <h2 className={judulSeksi}>Hasil Simulasi</h2>
                 <div className={garisAksen} />
                 <p>Jenis propelan: <strong>{params.propellant}</strong></p>
-                <p>Waktu simulasi: <strong>{format(elapsed, 3)} s</strong></p>
+                <p>Waktu pembakaran: <strong>{format(visualTime, 3)} s</strong></p>
                 <p>Propelan tersisa: <strong>{format(remaining, 2)} mm</strong></p>
                 <p>Laju bakar model: <strong>{format(burnRate, 2)} mm/s</strong></p>
                 <p>Progres pembakaran: <strong>{format(progress * 100, 1)}%</strong></p>
@@ -449,7 +455,7 @@ export default function UjiCoba() {
                     const text = [
                       'HASIL SIMULASI V-LABVERSE',
                       `Propelan: ${params.propellant}`,
-                      `Waktu: ${format(elapsed, 3)} s`,
+                      `Waktu: ${format(visualTime, 3)} s`,
                       `Propelan tersisa: ${format(remaining, 2)} mm`,
                       `Laju bakar model: ${format(burnRate, 2)} mm/s`,
                       `Progres: ${format(progress * 100, 1)}%`,
