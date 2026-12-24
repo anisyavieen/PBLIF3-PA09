@@ -55,4 +55,22 @@ router.get("/", autentikasi, async (req, res) => {
   }
 });
 
+// Riwayat milik akun penguji yang sedang login
+router.get("/saya", autentikasi, async (req, res) => {
+  if (req.user.role !== "pengguna") {
+    return res.status(403).json({ message: "Khusus penguji." });
+  }
+
+  try {
+    const [rows] = await pool.execute(
+      "SELECT * FROM riwayat_simulasi WHERE user_id = ? ORDER BY waktu DESC, id DESC",
+      [req.user.id]
+    );
+    res.json(rows);
+  } catch (error) {
+    console.error("Gagal mengambil riwayat penguji:", error.message);
+    res.status(500).json({ message: "Gagal mengambil riwayat." });
+  }
+});
+
 module.exports = router;
