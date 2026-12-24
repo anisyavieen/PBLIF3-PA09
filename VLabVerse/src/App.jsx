@@ -44,7 +44,10 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+
+        {/* Uji coba untuk pengunjung: tanpa login dan tanpa register */}
         <Route path="/uji-coba" element={<UjiCoba />} />
+
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
@@ -85,6 +88,7 @@ export default function App() {
           }
         >
           <Route index element={<Navigate to="riwayat" replace />} />
+          <Route path="uji-coba" element={<UjiCoba embedded />} />
           <Route path="riwayat" element={<HasilSimulasiPengguna />} />
           <Route path="profil" element={<ProfilPengguna />} />
         </Route>

@@ -34,6 +34,11 @@ const MENU_SUPER_ADMIN = [
 
 const MENU_PENGGUNA = [
   {
+    to: '/pengguna/uji-coba',
+    label: 'Uji Coba',
+    icon: <ScienceOutlinedIcon />,
+  },
+  {
     to: '/pengguna/riwayat',
     label: 'Hasil Simulasi',
     icon: <HistoryOutlinedIcon />,
