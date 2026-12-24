@@ -52,6 +52,9 @@ app.use("/api/landing-page", landingPageRoutes);
 // Route parameter laju bakar (Kelola Parameter)
 app.use("/api/parameter", parameterRoutes);
 
+// Route riwayat simulasi
+app.use("/api/riwayat", require("./riwayat"));
+
 // Menangani endpoint yang tidak ditemukan
 app.use((req, res) => {
   res.status(404).json({
