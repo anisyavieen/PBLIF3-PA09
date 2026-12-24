@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import EditOutlined from '@mui/icons-material/EditOutlined'
+import ExpandMore from '@mui/icons-material/ExpandMore'
 
 import ParameterRow, { GRID_CLS, NUMS_CLS } from '../components/ParameterRow'
 import ModalParameter from '../components/ModalParameter'
@@ -8,19 +9,10 @@ import ModalGrup from '../components/ModalGrup'
 import Notification from '../components/Notification'
 import { isAngka, keAngka, KODE_BAWAAN, normalisasiData, siapkanData } from '../components/AturanParameter'
 
-// Route: /dashboard/modul/:id/kelola  (id modul bisa diambil dengan useParams saat sudah tersambung ke API)
 const PATH_DAFTAR_MODUL = '/dashboard/modul'
-
-// Ganti sesuai alamat backend (atau pakai env var VITE_API_URL / REACT_APP_API_URL)
 const API_URL = 'http://localhost:3000/api/parameter'
 
-/* =====================================================================
-   Komunikasi dengan backend (Express + MySQL)
-   Backend menyimpan { groups, status } sebagai satu kolom JSON.
-   ===================================================================== */
 async function muatData() {
-  // gagal = true  -> beneran nggak bisa menghubungi server (network error / status bukan 2xx)
-  // gagal = false -> server merespons normal, tapi datanya belum ada (pertama kali dipakai)
   try {
     const res = await fetch(API_URL)
     if (!res.ok) return { gagal: true, data: null }
@@ -48,9 +40,6 @@ async function simpanData(data) {
   }
 }
 
-/* =====================================================================
-   Validasi
-   ===================================================================== */
 const NAMA_KOLOM = { min: 'Min', def: 'Default', max: 'Maks' }
 
 function validasiBatas({ min, def, max }) {
@@ -86,15 +75,6 @@ function cariError(groups) {
   return ''
 }
 
-/* =====================================================================
-   Kelas Tailwind (disamakan dengan halaman Hasil Simulasi)
-   ===================================================================== */
-const filterCls =
-  'rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200'
-
-/* =====================================================================
-   Halaman
-   ===================================================================== */
 let seq = 0
 const newId = () => Date.now() * 1000 + (seq++ % 1000)
 
@@ -106,12 +86,14 @@ export default function KelolaParameter() {
   const [baseline, setBaseline] = useState('')
   const [loading, setLoading] = useState(true)
   const [gagalMuat, setGagalMuat] = useState(false)
+  const [notice, setNotice] = useState(null)
+  const [dlg, setDlg] = useState(null)
 
   useEffect(() => {
     (async () => {
       const { gagal, data } = await muatData()
       const dataFinal = data || { groups: siapkanData([], newId), status: 'Aktif' }
-      setGagalMuat(gagal) // hanya true kalau beneran gagal konek, bukan saat data masih kosong
+      setGagalMuat(gagal)
       setGroups(dataFinal.groups)
       setStatus(dataFinal.status)
       setBaseline(JSON.stringify({ groups: dataFinal.groups, status: dataFinal.status }))
@@ -120,15 +102,9 @@ export default function KelolaParameter() {
   }, [])
 
   const dirty = JSON.stringify({ groups, status }) !== baseline
-
-  const [notice, setNotice] = useState(null)
   const notify = (message, type = 'success') => setNotice({ type, message })
-
-  // dlg = popup yang terbuka: { kind: 'param' | 'grup', gid?: idGrup, item: objek yang diubah }
-  const [dlg, setDlg] = useState(null)
   const tutup = () => setDlg(null)
 
-  /* ---------- Simpan seluruh halaman ---------- */
   const simpanSemua = async () => {
     const { groups: norm } = normalisasiData(groups)
     const pesan = cariError(norm)
@@ -145,7 +121,6 @@ export default function KelolaParameter() {
     }
   }
 
-  /* ---------- Grup (hanya nama & keterangan yang bisa diubah) ---------- */
   const simpanGrup = ({ name, desc }) => {
     const { item } = dlg
     setGroups((gs) => gs.map((g) => (g.id === item.id ? { ...g, name, desc } : g)))
@@ -153,7 +128,6 @@ export default function KelolaParameter() {
     notify('Grup berhasil diperbarui.')
   }
 
-  /* ---------- Parameter: admin isi langsung Min/Default/Maks di sini ---------- */
   const simpanParam = (form) => {
     const { gid, item } = dlg
     const tetap = KODE_BAWAAN[item.kode]
@@ -186,18 +160,15 @@ export default function KelolaParameter() {
   return (
     <>
       <main className="mx-auto w-full max-w-5xl text-left text-slate-800">
-        {/* Header */}
         <header className="rounded-2xl border border-blue-400/20 bg-linear-to-r from-[#0a1f47] to-blue-700 p-6 text-white md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl font-bold text-white md:text-3xl">Laju Bakar</h1>
-
               <p className="mt-2 text-blue-50">
                 Atur nilai parameter yang dipakai pada rumus r = a·Pⁿ. Koefisien a &amp; n adalah
-                nilai tetap hasil kalibrasi pengujian pembakaran, sedangkan P (tekanan) adalah
-                satu-satunya parameter yang bisa diatur pengguna lewat slider saat simulasi.
+                nilai tetap dari hasil pengujian pembakaran di laboratorium, sedangkan P (tekanan)
+                adalah satu-satunya parameter yang bisa diatur pengguna lewat slider saat simulasi.
               </p>
-
               {gagalMuat && (
                 <p className="mt-3 border-l-4 border-orange-500 pl-3 text-sm text-orange-200">
                   ⚠ Tidak dapat terhubung ke server, menampilkan nilai sementara. Periksa koneksi backend.
@@ -207,32 +178,41 @@ export default function KelolaParameter() {
 
             <label className="flex items-center gap-3 text-sm font-semibold text-blue-50">
               Status modul:
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-white/60 ${
-                  status === 'Aktif'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-slate-100 text-slate-600'
+              <span
+                className={`relative inline-flex rounded-md ${
+                  status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
                 }`}
               >
-                <option value="Aktif">Aktif</option>
-                <option value="Nonaktif">Nonaktif</option>
-              </select>
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  className="cursor-pointer appearance-none rounded-md bg-transparent py-1 pr-7 pl-2.5 text-xs font-semibold outline-none focus:ring-2 focus:ring-white/60"
+                >
+                  <option value="Aktif">Aktif</option>
+                  <option value="Nonaktif">Nonaktif</option>
+                </select>
+                <ExpandMore sx={{ fontSize: 16 }} className="pointer-events-none absolute top-1 right-1.5" />
+              </span>
             </label>
           </div>
         </header>
 
-        {/* Grup parameter: Parameter Propelan (a, n) & Kondisi Pembakaran (P) */}
+        <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+          <h2 className="border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">
+            Jenis propelan: APCP
+          </h2>
+          <p className="mt-2 text-sm text-slate-600">
+            V-LabVerse saat ini difokuskan pada APCP (Ammonium Perchlorate Composite Propellant).
+            Nilai a dan n berasal dari hasil pengujian pembakaran APCP, sehingga simulasi hanya
+            berlaku untuk jenis ini. Propelan lain belum disediakan karena belum memiliki data uji
+            yang tervalidasi.
+          </p>
+        </section>
+
         {groups.map((g, gi) => (
-          <section
-            key={g.id}
-            className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6"
-          >
+          <section key={g.id} className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
             <div className="flex items-start justify-between gap-3">
-              <h2 className="border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">
-                {g.name}
-              </h2>
+              <h2 className="border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">{g.name}</h2>
               <button
                 type="button"
                 aria-label="Ubah grup"
@@ -244,10 +224,9 @@ export default function KelolaParameter() {
             </div>
 
             {g.desc && <p className="mt-2 text-sm text-slate-600">{g.desc}</p>}
-
             {gi === 0 && (
               <p className="mt-2 text-sm text-slate-500">
-                Isi kolom Default dengan nilai hasil kalibrasi pengujian pembakaran.
+                Isi kolom Default dengan nilai dari hasil pengujian pembakaran di laboratorium.
               </p>
             )}
             {gi === 1 && (
@@ -258,7 +237,6 @@ export default function KelolaParameter() {
             )}
 
             <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
-              {/* Header kolom */}
               <div className={`${GRID_CLS} hidden bg-blue-950 px-4 py-3 text-sm font-semibold text-white md:grid`}>
                 <span>Parameter</span>
                 <div className={`${NUMS_CLS} text-center`}>
@@ -282,7 +260,6 @@ export default function KelolaParameter() {
           </section>
         ))}
 
-        {/* Footer */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <button
             type="button"
@@ -329,7 +306,6 @@ export default function KelolaParameter() {
         onClose={tutup}
         onSave={simpanGrup}
       />
-
       <Notification
         open={Boolean(notice)}
         message={notice?.message || ''}

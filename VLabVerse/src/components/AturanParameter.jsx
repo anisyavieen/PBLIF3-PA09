@@ -1,14 +1,3 @@
-// Aturan angka & parameter bawaan untuk fitur Kelola Parameter.
-// Rumus yang dipakai: r = a * P^n  (r = laju bakar, P = tekanan ruang bakar, satuan Bar)
-// Hanya 3 parameter yang wajib secara rumus: a, n, P.
-// Tidak ada konsep "jenis propelan" lagi — nilainya langsung diisi di kolom Default
-// masing-masing parameter lewat ModalParameter (tombol ✎ di tiap baris).
-//
-// Dipakai bersama oleh KelolaParameter, ModalParameter, dan ParameterRow.
-
-/* =====================================================================
-   Bagian 1 — Helper angka (tidak berubah)
-   ===================================================================== */
 export const isAngka = (s) => /^-?\d+([.,]\d+)?$/.test(String(s ?? '').trim())
 export const keAngka = (s) => parseFloat(String(s ?? '').trim().replace(',', '.'))
 
@@ -36,10 +25,6 @@ export function rapikan(value, dec) {
   return hasil.replace(/^-(0(,0+)?)$/, '$1')
 }
 
-/* =====================================================================
-   Bagian 2 — Parameter bawaan (flat, tanpa jenis propelan)
-   Kode internal tekanan tetap "pc", label yang ditampilkan "P", sesuai rumus r = a·Pⁿ.
-   ===================================================================== */
 export const KODE_BAWAAN = {
   a: { satuan: '', desimal: '2' },
   n: { satuan: '', desimal: '3' },
@@ -51,13 +36,13 @@ const PARAM_BAWAAN = {
   a: {
     grup: 0,
     name: 'Koefisien laju bakar (a)',
-    desc: 'Nilai tetap hasil kalibrasi pengujian pembakaran. Makin besar, propelan terbakar makin cepat.',
+    desc: 'Nilai tetap dari hasil pengujian pembakaran. Makin besar, propelan terbakar makin cepat.',
     min: '0,1', def: '0,306', max: '5',
   },
   n: {
     grup: 0,
     name: 'Eksponen tekanan (n)',
-    desc: 'Nilai tetap hasil kalibrasi. Makin besar, laju bakar makin sensitif terhadap perubahan tekanan.',
+    desc: 'Nilai tetap dari hasil pengujian pembakaran. Makin besar, laju bakar makin sensitif terhadap perubahan tekanan.',
     min: '0', def: '0,5', max: '1',
   },
   pc: {
@@ -68,7 +53,6 @@ const PARAM_BAWAAN = {
   },
 }
 
-// Dikenali dari nama kalau data lama belum punya `kode`.
 const KODE_DARI_SIMBOL = { a: 'a', n: 'n', p: 'pc', pc: 'pc' }
 const KATA_KUNCI = [
   ['a', 'koefisien'], ['n', 'eksponen'], ['pc', 'tekanan'],
@@ -104,7 +88,8 @@ export function lengkapiParam(p) {
   const tetap = p.kode ? KODE_BAWAAN[p.kode] : null
   const unit = tetap ? tetap.satuan : p.unit ?? ''
   const dec = tetap ? tetap.desimal : String(p.dec ?? '2')
-  return { ...p, unit, dec, min: rapikan(p.min, dec), def: rapikan(p.def, dec), max: rapikan(p.max, dec) }
+  const desc = String(p.desc ?? '').replace(/hasil kalibrasi( pengujian pembakaran)?/gi, 'dari hasil pengujian pembakaran')
+  return { ...p, desc, unit, dec, min: rapikan(p.min, dec), def: rapikan(p.def, dec), max: rapikan(p.max, dec) }
 }
 
 export function normalisasiData(groups) {
@@ -112,7 +97,6 @@ export function normalisasiData(groups) {
   return { groups: g2 }
 }
 
-// buatId = fungsi pembuat id baru. Panggil siapkanData([], buatId) untuk data awal.
 export function siapkanData(groups, buatId) {
   let g = tandaiKode(groups)
     .map((gr) => ({ ...gr, params: (gr.params || []).filter((p) => p.kode && KODE_BAWAAN[p.kode]) }))
@@ -131,9 +115,6 @@ export function siapkanData(groups, buatId) {
   return normalisasiData(g).groups
 }
 
-// Untuk halaman UjiCoba.jsx: ambil parameter lewat kode.
-//   const p = ambilByKode(groups)
-//   const r = p.a.def * Math.pow(nilaiPpilihanUser, p.n.def)
 export function ambilByKode(groups) {
   const hasil = {}
   groups.forEach((g) => (g.params || []).forEach((p) => { if (p.kode) hasil[p.kode] = p }))
