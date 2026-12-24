@@ -1,37 +1,25 @@
-const STORAGE_KEY = 'vlab_hasil_simulasi'
+export const API_RIWAYAT = 'http://localhost:3000/api/riwayat'
 
-// Info pengguna yang sedang login (null kalau belum login).
-function ambilPenggunaLogin() {
-  try {
-    const token = localStorage.getItem('token')
-    const user = JSON.parse(localStorage.getItem('user') || 'null')
-
-    if (!token || !user) return null
-
-    return {
-      id: user.id ?? null,
-      nama: user.nama ?? user.name ?? '',
-      email: user.email ?? '',
-      role: user.role ?? '',
-    }
-  } catch {
-    return null
-  }
+export function headerLogin() {
+  const token = localStorage.getItem('token')
+  return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
-// Panggil fungsi ini setiap simulasi selesai dijalankan di UjiCoba.jsx
-export function simpanHasilSimulasi({ modul, jenis, a, n, rho, pc, ab, wb, hasil }) {
+// Dipanggil setiap simulasi selesai di UjiCoba.jsx
+export async function simpanHasilSimulasi(data) {
   try {
-    const lama = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
-    const daftar = Array.isArray(lama) ? lama : []
-    daftar.push({
-      id: Date.now(),
-      waktu: new Date().toISOString(),
-      modul, jenis, a, n, rho, pc, ab, wb, hasil,
-      pengguna: ambilPenggunaLogin(),
+    const user = JSON.parse(localStorage.getItem('user') || 'null')
+    const response = await fetch(API_RIWAYAT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headerLogin() },
+      body: JSON.stringify({
+        ...data,
+        nama: user?.nama ?? user?.name ?? '',
+        email: user?.email ?? '',
+      }),
     })
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(daftar))
-  } catch {
-    /* abaikan kalau penyimpanan penuh atau diblokir */
+    if (!response.ok) throw new Error((await response.json()).message)
+  } catch (error) {
+    console.error('Gagal menyimpan riwayat:', error)
   }
 }
