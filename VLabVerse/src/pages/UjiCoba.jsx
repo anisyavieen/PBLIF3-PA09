@@ -6,7 +6,7 @@ import AnimasiPembakaran from '../components/AnimasiPembakaran.jsx'
 
 
 const DEFAULTS = {
-  propellant: 'KNSB',
+  propellant: 'APCP',
   coefficient: 0.31,
   exponent: 0.5,
   density: 1750,
