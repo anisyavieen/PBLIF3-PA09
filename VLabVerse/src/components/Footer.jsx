@@ -6,6 +6,8 @@ import InstagramIcon from '@mui/icons-material/Instagram'
 import YouTubeIcon from '@mui/icons-material/YouTube'
 import FacebookIcon from '@mui/icons-material/Facebook'
 
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+
 const navigasi = [
   { label: 'Beranda', href: '/' },
   { label: 'Fitur', href: '/#fitur' },
@@ -54,6 +56,7 @@ export default function Footer({ kontak = {} }) {
   const email = kontak.email?.trim() || ''
   const whatsapp = kontak.whatsapp?.trim() || ''
   const alamat = kontak.alamat?.trim() || ''
+  const { t, bahasa } = useBahasa()
 
   const daftarKontak = [
     {
@@ -114,7 +117,9 @@ export default function Footer({ kontak = {} }) {
           </p>
 
           <h2 className="mt-4 font-semibold text-blue-950">
-            {kontak.judul || 'Jelajahi Sains Melalui Simulasi'}
+            {bahasa === 'en' && kontak.judul_en?.trim()
+              ? kontak.judul_en
+              : t(kontak.judul || 'Jelajahi Sains Melalui Simulasi')}
           </h2>
 
           <div className="mt-6 flex gap-3">
@@ -138,9 +143,7 @@ export default function Footer({ kontak = {} }) {
 
         {/* Navigasi */}
         <div className="md:col-span-3">
-          <h2 className="font-display text-xl font-semibold text-blue-950 uppercase">
-            Navigasi
-          </h2>
+          <h2 className="font-display text-xl font-semibold text-blue-950 uppercase">{t('Navigasi')}</h2>
 
           <div className="mt-2 h-0.5 w-8 bg-orange-500" />
 
@@ -151,7 +154,7 @@ export default function Footer({ kontak = {} }) {
                   href={item.href}
                   className="inline-block text-slate-600 transition hover:translate-x-1 hover:text-orange-500"
                 >
-                  {item.label}
+                  {t(item.label)}
                 </a>
               </li>
             ))}
@@ -160,9 +163,7 @@ export default function Footer({ kontak = {} }) {
 
         {/* Hubungi Kami */}
         <div className="md:col-span-4">
-          <h2 className="font-display text-xl font-semibold text-blue-950 uppercase">
-            Hubungi Kami
-          </h2>
+          <h2 className="font-display text-xl font-semibold text-blue-950 uppercase">{t('Hubungi Kami')}</h2>
 
           <div className="mt-2 h-0.5 w-8 bg-orange-500" />
 
@@ -183,7 +184,7 @@ export default function Footer({ kontak = {} }) {
 
                     <span className="min-w-0">
                       <span className="block text-xs text-blue-600">
-                        {label}
+                        {t(label)}
                       </span>
                       <span className="block text-sm break-words text-slate-700">
                         {isi}
@@ -198,7 +199,7 @@ export default function Footer({ kontak = {} }) {
 
       {/* Copyright */}
       <p className="relative border-t border-slate-200 px-6 py-5 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} V-LabVerse. Proyek PBL.
+        © {new Date().getFullYear()} V-LabVerse. {t('Proyek PBL.')}
       </p>
     </footer>
   )

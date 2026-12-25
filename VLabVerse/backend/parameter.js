@@ -1,9 +1,11 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("./db");
+const { autentikasi, khususAdmin } = require("./middleware");
 
 const NAMA_MODUL = "laju bakar";
 
+// Publik: halaman uji coba perlu membaca parameter
 router.get("/", async (req, res) => {
   try {
     const [rows] = await pool.query(
@@ -33,7 +35,8 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.put("/", async (req, res) => {
+// Khusus admin: menyimpan parameter
+router.put("/", autentikasi, khususAdmin, async (req, res) => {
   try {
     const { groups, status } = req.body;
 

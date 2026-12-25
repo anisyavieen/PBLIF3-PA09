@@ -8,6 +8,7 @@ import ModalParameter from '../components/ModalParameter'
 import ModalGrup from '../components/ModalGrup'
 import Notification from '../components/Notification'
 import { isAngka, keAngka, KODE_BAWAAN, normalisasiData, siapkanData } from '../components/AturanParameter'
+import { headerLogin } from '../components/RiwayatSimulasi.jsx'
 
 const PATH_DAFTAR_MODUL = '/dashboard/modul'
 const API_URL = 'http://localhost:3000/api/parameter'
@@ -31,7 +32,7 @@ async function muatData() {
 async function simpanData(data) {
   const res = await fetch(API_URL, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headerLogin() },
     body: JSON.stringify(data),
   })
   if (!res.ok) {
