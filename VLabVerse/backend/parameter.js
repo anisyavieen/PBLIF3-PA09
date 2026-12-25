@@ -2,7 +2,8 @@ const express = require("express");
 const router = express.Router();
 const pool = require("./db");
 
-// Ambil data parameter (selalu baris id=1, karena cuma 1 modul "Laju Bakar")
+const NAMA_MODUL = "laju bakar";
+
 router.get("/", async (req, res) => {
   try {
     const [rows] = await pool.query(
@@ -16,6 +17,15 @@ router.get("/", async (req, res) => {
     let data = rows[0].data_json;
     if (typeof data === "string") data = JSON.parse(data);
 
+    const [modul] = await pool.query(
+      "SELECT status FROM lab_modules WHERE LOWER(title) = ? LIMIT 1",
+      [NAMA_MODUL]
+    );
+
+    if (modul.length > 0) {
+      data.status = modul[0].status === "nonaktif" ? "Nonaktif" : "Aktif";
+    }
+
     res.json({ ...data, updatedAt: rows[0].updated_at });
   } catch (error) {
     console.error("Gagal mengambil parameter:", error.message);
@@ -23,7 +33,6 @@ router.get("/", async (req, res) => {
   }
 });
 
-// Simpan { groups, status } yang dikirim dari KelolaParameter.jsx
 router.put("/", async (req, res) => {
   try {
     const { groups, status } = req.body;
@@ -45,6 +54,13 @@ router.put("/", async (req, res) => {
       await pool.query(
         "INSERT INTO propelan_parameter (id, data_json) VALUES (1, ?)",
         [dataJson]
+      );
+    }
+
+    if (status) {
+      await pool.query(
+        "UPDATE lab_modules SET status = ? WHERE LOWER(title) = ?",
+        [status === "Nonaktif" ? "nonaktif" : "aktif", NAMA_MODUL]
       );
     }
 
