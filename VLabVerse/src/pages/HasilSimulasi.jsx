@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { API_RIWAYAT, headerLogin } from '../components/RiwayatSimulasi.jsx'
+import Paginasi, { PER_HALAMAN } from '../components/Paginasi.jsx'
 
 const pad = (x) => String(x).padStart(2, '0')
 
@@ -20,7 +21,6 @@ const kunciTanggal = (iso) => {
 const isLogin = (row) => Boolean(row.role || row.user_id)
 const namaPengguna = (row) => (isLogin(row) ? row.nama || row.email || 'Pengguna' : 'Pengunjung')
 
-// CSV dibuat di halaman admin, lengkap dengan pengguna dan jenis propelan
 const unduhCSV = (row) => {
   const isi = [
     ['Tanggal/waktu', formatWaktu(row.waktu)],
@@ -56,6 +56,7 @@ export default function HasilSimulasi() {
   const [modul, setModul] = useState('')
   const [tanggal, setTanggal] = useState('')
   const [jenisPengguna, setJenisPengguna] = useState('')
+  const [halaman, setHalaman] = useState(1)
 
   useEffect(() => {
     async function muat() {
@@ -80,6 +81,19 @@ export default function HasilSimulasi() {
       (!jenisPengguna || (jenisPengguna === 'login') === isLogin(d)),
   )
   const adaFilter = Boolean(modul || tanggal || jenisPengguna)
+  const tampil = tersaring.slice((halaman - 1) * PER_HALAMAN, halaman * PER_HALAMAN)
+
+  const saring = (setter) => (e) => {
+    setter(e.target.value)
+    setHalaman(1)
+  }
+
+  const resetFilter = () => {
+    setModul('')
+    setTanggal('')
+    setJenisPengguna('')
+    setHalaman(1)
+  }
 
   return (
     <main className="mx-auto w-full max-w-5xl text-left text-slate-800">
@@ -101,7 +115,7 @@ export default function HasilSimulasi() {
         <div className="mb-5 flex flex-wrap items-end gap-4">
           <label className={labelCls}>
             Modul
-            <select value={modul} onChange={(e) => setModul(e.target.value)} className={`${filterCls} mt-1.5 block min-w-44`}>
+            <select value={modul} onChange={saring(setModul)} className={`${filterCls} mt-1.5 block min-w-44`}>
               <option value="">Semua modul</option>
               {daftarModul.map((m) => (
                 <option key={m} value={m}>{m}</option>
@@ -110,11 +124,11 @@ export default function HasilSimulasi() {
           </label>
           <label className={labelCls}>
             Tanggal
-            <input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} className={`${filterCls} mt-1.5 block`} />
+            <input type="date" value={tanggal} onChange={saring(setTanggal)} className={`${filterCls} mt-1.5 block`} />
           </label>
           <label className={labelCls}>
             Pengguna
-            <select value={jenisPengguna} onChange={(e) => setJenisPengguna(e.target.value)} className={`${filterCls} mt-1.5 block min-w-44`}>
+            <select value={jenisPengguna} onChange={saring(setJenisPengguna)} className={`${filterCls} mt-1.5 block min-w-44`}>
               <option value="">Semua pengguna</option>
               <option value="login">Penguji</option>
               <option value="tamu">Pengunjung</option>
@@ -123,7 +137,7 @@ export default function HasilSimulasi() {
           {adaFilter && (
             <button
               type="button"
-              onClick={() => { setModul(''); setTanggal(''); setJenisPengguna('') }}
+              onClick={resetFilter}
               className="mb-1.5 cursor-pointer rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
             >
               Reset filter
@@ -152,7 +166,7 @@ export default function HasilSimulasi() {
                   </td>
                 </tr>
               ) : (
-                tersaring.map((row) => (
+                tampil.map((row) => (
                   <tr key={row.id} className="border-t border-slate-200 hover:bg-slate-50">
                     <td className={`${sel} whitespace-nowrap`}>{formatWaktu(row.waktu)}</td>
                     <td className={sel}>
@@ -190,8 +204,9 @@ export default function HasilSimulasi() {
             </tbody>
           </table>
         </div>
-      </section>
 
+        <Paginasi halaman={halaman} totalData={tersaring.length} onGanti={setHalaman} />
+      </section>
     </main>
   )
 }
