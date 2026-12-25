@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined'
 
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+
 // Ikon centang (berhasil) / tanda seru (gagal), SVG langsung supaya tidak bergantung nama ikon MUI.
 function IkonStatus({ error }) {
   return (
@@ -54,6 +56,9 @@ function Notification({ open, message, severity = 'success', onClose }) {
   }, [open, message])
 
   const isError = terakhir.severity === 'error'
+  const { t: terjemah } = useBahasa()
+  // halaman admin tetap bahasa Indonesia
+  const t = (x) => (window.location.pathname.startsWith('/pengguna') ? terjemah(x) : x)
 
   return (
     <div
@@ -75,7 +80,7 @@ function Notification({ open, message, severity = 'success', onClose }) {
 
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-slate-800">
-            {isError ? 'Gagal' : 'Berhasil'}
+            {isError ? t('Gagal') : t('Berhasil')}
           </p>
           <p className="mt-0.5 text-sm leading-snug break-words text-slate-600">
             {terakhir.message}
@@ -86,7 +91,7 @@ function Notification({ open, message, severity = 'success', onClose }) {
           type="button"
           onClick={() => onClose?.()}
           tabIndex={open ? 0 : -1}
-          aria-label="Tutup notifikasi"
+          aria-label={t('Tutup notifikasi')}
           className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
         >
           <CloseOutlinedIcon fontSize="small" />

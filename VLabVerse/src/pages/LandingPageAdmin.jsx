@@ -73,6 +73,8 @@ function mapRowsToForm(rows) {
 
     return {
       judul: row?.title || '',
+      judul_en: row?.title_en || '',
+      keterangan_en: row?.description_en || '',
       keterangan: row?.description || '',
     }
   })
@@ -84,6 +86,8 @@ function mapRowsToForm(rows) {
 
     return {
       judul: row?.title || '',
+      judul_en: row?.title_en || '',
+      keterangan_en: row?.description_en || '',
       keterangan: row?.description || '',
     }
   })
@@ -91,6 +95,8 @@ function mapRowsToForm(rows) {
   return {
     hero: {
       judul: hero?.title || '',
+      judul_en: hero?.title_en || '',
+      deskripsi_en: hero?.description_en || '',
       deskripsi: hero?.description || '',
       gambar: hero?.image_url || '',
     },
@@ -101,6 +107,23 @@ function mapRowsToForm(rows) {
       ...parseContact(kontak?.description),
     },
   }
+}
+
+function IsianInggris({ label, value, onChange, rows }) {
+  const Kotak = rows ? 'textarea' : 'input'
+
+  return (
+    <label className="mb-4 flex flex-col gap-1.5 text-sm font-semibold text-slate-700">
+      {label} (English, opsional)
+      <Kotak
+        className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-normal text-slate-800 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20"
+        rows={rows}
+        maxLength={rows ? undefined : 255}
+        value={value || ''}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  )
 }
 
 export default function LandingPageAdmin() {
@@ -224,17 +247,23 @@ export default function LandingPageAdmin() {
         {
           section_key: 'hero',
           title: form.hero.judul.trim(),
+          title_en: form.hero.judul_en?.trim() || '',
+          description_en: form.hero.deskripsi_en || '',
           description: form.hero.deskripsi,
           image_url: form.hero.gambar || null,
         },
         ...form.fitur.map((item, index) => ({
           section_key: `fitur_${index + 1}`,
           title: item.judul.trim(),
+          title_en: item.judul_en?.trim() || '',
+          description_en: item.keterangan_en || '',
           description: item.keterangan,
         })),
         ...form.langkah.map((item, index) => ({
           section_key: `langkah_${index + 1}`,
           title: item.judul.trim(),
+          title_en: item.judul_en?.trim() || '',
+          description_en: item.keterangan_en || '',
           description: item.keterangan,
         })),
         {
@@ -253,6 +282,8 @@ export default function LandingPageAdmin() {
           section_key: item.section_key,
           title: item.title,
           description: item.description || null,
+          title_en: item.title_en,
+          description_en: item.description_en,
           image_url:
             item.image_url !== undefined
               ? item.image_url
@@ -304,8 +335,8 @@ export default function LandingPageAdmin() {
         </p>
 
         <p className="mt-3 border-l-4 border-orange-500 pl-3 text-sm text-blue-100">
-          Perubahan disimpan ke database dan dapat ditampilkan di
-          halaman utama pengguna.
+          Perubahan disimpan ke database dan dapat ditampilkan di halaman utama pengguna. Isian English
+          boleh dikosongkan. Kalau teks Indonesia diubah, perbarui juga versi English-nya.
         </p>
       </header>
 
@@ -354,8 +385,19 @@ export default function LandingPageAdmin() {
             />
           </div>
 
-          <div className="mb-4 flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-slate-700" htmlFor="hero-gambar">
+          <IsianInggris
+            label="Judul"
+            value={form.hero.judul_en}
+            onChange={(v) => handleHeroChange('judul_en', v)}
+          />
+          <IsianInggris
+            label="Deskripsi Singkat"
+            rows={3}
+            value={form.hero.deskripsi_en}
+            onChange={(v) => handleHeroChange('deskripsi_en', v)}
+          />
+
+          <div className="mb-4 flex flex-col gap-1.5"> <label className="text-sm font-semibold text-slate-700" htmlFor="hero-gambar">
               Foto Hero
             </label>
 
@@ -455,6 +497,17 @@ export default function LandingPageAdmin() {
                     }
                   />
                 </div>
+                <IsianInggris
+                  label="Judul"
+                  value={item.judul_en}
+                  onChange={(v) => handleCardChange('fitur', index, 'judul_en', v)}
+                />
+                <IsianInggris
+                  label="Keterangan"
+                  rows={2}
+                  value={item.keterangan_en}
+                  onChange={(v) => handleCardChange('fitur', index, 'keterangan_en', v)}
+                />
               </article>
             ))}
           </div>
@@ -522,6 +575,17 @@ export default function LandingPageAdmin() {
                     }
                   />
                 </div>
+                <IsianInggris
+                  label="Judul"
+                  value={item.judul_en}
+                  onChange={(v) => handleCardChange('langkah', index, 'judul_en', v)}
+                />
+                <IsianInggris
+                  label="Keterangan"
+                  rows={2}
+                  value={item.keterangan_en}
+                  onChange={(v) => handleCardChange('langkah', index, 'keterangan_en', v)}
+                />
               </article>
             ))}
           </div>
@@ -548,8 +612,13 @@ export default function LandingPageAdmin() {
             />
           </div>
 
-          <div className="mb-4 flex flex-col gap-1.5">
-            <label className="text-sm font-semibold text-slate-700" htmlFor="footer-deskripsi">
+          <IsianInggris
+            label="Judul Footer"
+            value={form.kontak.judul_en}
+            onChange={(v) => handleContactChange('judul_en', v)}
+          />
+
+          <div className="mb-4 flex flex-col gap-1.5"> <label className="text-sm font-semibold text-slate-700" htmlFor="footer-deskripsi">
               Deskripsi Footer
             </label>
             <textarea

@@ -1,5 +1,8 @@
 
 import { useState } from 'react'
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+import TombolBahasa from './TombolBahasa.jsx'
+
 
 function FlaskIcon() {
   return (
@@ -12,14 +15,15 @@ function FlaskIcon() {
 }
 
 const menu = [
-  { label: 'Beranda', href: '/' },
-  { label: 'Fitur', href: '/#fitur' },
-  { label: 'Cara Kerja', href: '/#cara-kerja' },
-  { label: 'Kontak', href: '/#kontak' },
+  { label: 'nav.beranda', href: '/' },
+  { label: 'nav.fitur', href: '/#fitur' },
+  { label: 'nav.cara', href: '/#cara-kerja' },
+  { label: 'nav.kontak', href: '/#kontak' },
 ]
 
 export default function Navbar() {
   const [buka, setBuka] = useState(false)
+  const { t } = useBahasa()
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -32,27 +36,30 @@ export default function Navbar() {
         <div className="hidden items-center gap-8 md:flex">
           {menu.map((item) => (
             <a key={item.href} href={item.href} className="border-b-2 border-transparent py-1 text-sm font-medium text-slate-700 transition hover:border-orange-500 hover:text-blue-800">
-              {item.label}
+              {t(item.label)}
             </a>
           ))}
 
+          <TombolBahasa />
+
           <a href="/login" className="rounded-md bg-orange-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-orange-600">
-            Masuk
+            {t('nav.masuk')}
           </a>
         </div>
 
-        <button type="button" onClick={() => setBuka(!buka)} aria-expanded={buka} aria-label="Buka menu" className="cursor-pointer text-2xl text-blue-950 md:hidden">
+        <button type="button" onClick={() => setBuka(!buka)} aria-expanded={buka} aria-label={t('nav.menu')} className="cursor-pointer text-2xl text-blue-950 md:hidden">
           {buka ? '✕' : '☰'}
         </button>
       </nav>
 
       {buka && (
         <div className="flex flex-col gap-4 border-t border-slate-200 bg-white px-6 py-5 md:hidden">
-          {[...menu, { label: 'Masuk', href: '/login' }].map((item) => (
+          {[...menu, { label: 'nav.masuk', href: '/login' }].map((item) => (
             <a key={item.href} href={item.href} onClick={() => setBuka(false)} className="font-medium text-slate-700">
-              {item.label}
+              {t(item.label)}
             </a>
           ))}
+          <TombolBahasa />
         </div>
       )}
     </header>
