@@ -16,6 +16,8 @@ import HasilSimulasiPengguna from './pages/HasilSimulasiPengguna.jsx'
 import KelolaModulBaruComingSoon from './pages/KelolaModulBaruComingSoon.jsx'
 import ProfilSuperAdmin from './pages/ProfilSuperAdmin.jsx'
 import ProfilPengguna from './pages/ProfilPengguna.jsx'
+import LupaPassword from './pages/LupaPassword.jsx'
+import ResetPassword from './pages/ResetPassword.jsx'
 
 import './App.css'
 
@@ -50,6 +52,8 @@ export default function App() {
 
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/lupa-password" element={<LupaPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* Halaman Admin dan Super Admin */}
         <Route

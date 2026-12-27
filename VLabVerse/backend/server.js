@@ -7,6 +7,7 @@ const authRoutes = require("./auth");
 const modulRoutes = require("./modul");
 const landingPageRoutes = require("./landingpage");
 const parameterRoutes = require("./parameter");
+const lupaPasswordRoutes = require("./lupaPassword");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -54,6 +55,10 @@ app.use("/api/parameter", parameterRoutes);
 
 // Route riwayat simulasi
 app.use("/api/riwayat", require("./riwayat"));
+
+
+// Route lupa password
+app.use("/api", lupaPasswordRoutes);
 
 // Menangani endpoint yang tidak ditemukan
 app.use((req, res) => {

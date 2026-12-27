@@ -125,15 +125,21 @@ export default function Login() {
             />
           </div>
 
-          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={lihatPassword}
-              onChange={(e) => setLihatPassword(e.target.checked)}
-              className="size-4 accent-blue-600"
-            />
-            {t('Lihat password')}
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={lihatPassword}
+                onChange={(e) => setLihatPassword(e.target.checked)}
+                className="size-4 accent-blue-600"
+              />
+              {t('Lihat password')}
+            </label>
+
+            <Link to="/lupa-password" className="text-sm font-semibold text-blue-700 hover:underline">
+              Lupa password?
+            </Link>
+          </div>
 
           {error && (
             <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{t(error)}</p>
