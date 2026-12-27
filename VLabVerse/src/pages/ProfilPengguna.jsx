@@ -5,11 +5,7 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 
 import Notification from '../components/Notification'
 
-/* =====================================================================
-   Halaman Profil Pengguna
-   Dibuka dari blok nama & email di bagian bawah sidebar.
-   Route: /pengguna/profil
-   ===================================================================== */
+import { useBahasa } from '../i18n/BahasaContext.jsx'
 
 const MIN_PANJANG = 8
 const API_URL = 'http://localhost:3000/api/pengguna/password'
@@ -43,7 +39,7 @@ function validasiPassword({ lama, baru, ulang }) {
   if (!lama) e.lama = 'Password saat ini wajib diisi'
 
   if (!baru) e.baru = 'Password baru wajib diisi'
-  else if (baru.length < MIN_PANJANG) e.baru = `Password baru minimal ${MIN_PANJANG} karakter`
+  else if (baru.length < MIN_PANJANG) e.baru = 'Password baru minimal 8 karakter'
   else if (!/[a-zA-Z]/.test(baru) || !/\d/.test(baru)) e.baru = 'Password baru harus mengandung huruf dan angka'
   else if (lama && baru === lama) e.baru = 'Password baru tidak boleh sama dengan password saat ini'
 
@@ -101,6 +97,7 @@ function KolomTeks({ id, label, type = 'text', value, onChange, onBlur, error, a
 
 function KolomPassword({ id, label, value, onChange, onBlur, error, autoComplete, disabled, children }) {
   const [tampil, setTampil] = useState(false)
+  const { t } = useBahasa()
 
   return (
     <div>
@@ -122,7 +119,7 @@ function KolomPassword({ id, label, value, onChange, onBlur, error, autoComplete
           type="button"
           onClick={() => setTampil((t) => !t)}
           tabIndex={-1}
-          aria-label={tampil ? 'Sembunyikan password' : 'Tampilkan password'}
+          aria-label={tampil ? t('Sembunyikan password') : t('Tampilkan password')}
           className="absolute inset-y-0 right-0 grid w-11 cursor-pointer place-items-center rounded-r-lg text-slate-400 transition hover:text-slate-600"
         >
           {tampil ? <VisibilityOffOutlinedIcon fontSize="small" /> : <VisibilityOutlinedIcon fontSize="small" />}
@@ -147,6 +144,7 @@ export default function ProfilPengguna() {
   const awal = { nama: user.nama || user.name || '', email: user.email || '' }
 
   const [notice, setNotice] = useState(null)
+  const { t } = useBahasa()
 
   /* ---------- Bagian 1: nama & email ---------- */
   const [profil, setProfil] = useState(awal)
@@ -242,7 +240,7 @@ export default function ProfilPengguna() {
   }
 
   const syarat = [
-    { ok: pw.baru.length >= MIN_PANJANG, teks: `Minimal ${MIN_PANJANG} karakter` },
+    { ok: pw.baru.length >= MIN_PANJANG, teks: 'Minimal 8 karakter' },
     { ok: /[a-zA-Z]/.test(pw.baru) && /\d/.test(pw.baru), teks: 'Mengandung huruf dan angka' },
     { ok: /[^a-zA-Z0-9]/.test(pw.baru), teks: 'Disarankan memakai simbol (mis. ! @ #)' },
   ]
@@ -250,32 +248,26 @@ export default function ProfilPengguna() {
   return (
     <main className="mx-auto w-full max-w-5xl text-left text-slate-800">
       <header className="rounded-2xl border border-blue-400/20 bg-linear-to-r from-[#0a1f47] to-blue-700 p-6 text-white md:p-8">
-        <h1 className="text-2xl font-bold text-white md:text-3xl">Profil Saya</h1>
+        <h1 className="text-2xl font-bold text-white md:text-3xl">{t('Profil Saya')}</h1>
 
-        <p className="mt-2 text-blue-50">
-          Perbarui nama, email, dan password akun kamu.
-        </p>
+        <p className="mt-2 text-blue-50">{t('Perbarui nama, email, dan password akun kamu.')}</p>
 
-        <p className="mt-3 border-l-4 border-orange-500 pl-3 text-sm text-blue-100">
-          Jangan bagikan password kepada siapa pun.
-        </p>
+        <p className="mt-3 border-l-4 border-orange-500 pl-3 text-sm text-blue-100">{t('Jangan bagikan password kepada siapa pun.')}</p>
       </header>
 
       {/* Informasi akun */}
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-        <h2 className="mb-5 border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">
-          Informasi Akun
-        </h2>
+        <h2 className="mb-5 border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">{t('Informasi Akun')}</h2>
 
         <form onSubmit={kirimProfil} noValidate>
           <div className="grid gap-5 md:grid-cols-2">
             <KolomTeks
               id="profil-nama"
-              label="Nama"
+              label={t('Nama')}
               value={profil.nama}
               onChange={(e) => setProfil((p) => ({ ...p, nama: e.target.value }))}
               onBlur={() => setTProfil((t) => ({ ...t, nama: true }))}
-              error={tProfil.nama ? errProfil.nama : ''}
+              error={tProfil.nama ? t(errProfil.nama) : ''}
               autoComplete="name"
               disabled={simpanProfil}
             />
@@ -286,18 +278,16 @@ export default function ProfilPengguna() {
               value={profil.email}
               onChange={(e) => setProfil((p) => ({ ...p, email: e.target.value }))}
               onBlur={() => setTProfil((t) => ({ ...t, email: true }))}
-              error={tProfil.email ? errProfil.email : ''}
+              error={tProfil.email ? t(errProfil.email) : ''}
               autoComplete="email"
               disabled={simpanProfil}
             />
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
-            <button type="button" onClick={resetProfil} disabled={simpanProfil || !profilBerubah} className={btnSekunder}>
-              Batalkan
-            </button>
+            <button type="button" onClick={resetProfil} disabled={simpanProfil || !profilBerubah} className={btnSekunder}>{t('Batalkan')}</button>
             <button type="submit" disabled={simpanProfil || !profilBerubah} className={btnPrimer}>
-              {simpanProfil ? 'Menyimpan...' : 'Simpan informasi'}
+              {simpanProfil ? t('Menyimpan...') : t('Simpan informasi')}
             </button>
           </div>
         </form>
@@ -305,30 +295,28 @@ export default function ProfilPengguna() {
 
       {/* Ubah password */}
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-        <h2 className="mb-5 border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">
-          Ubah Password
-        </h2>
+        <h2 className="mb-5 border-l-4 border-orange-500 pl-3 text-xl font-bold text-blue-950">{t('Ubah Password')}</h2>
 
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_18rem]">
           <form onSubmit={kirimPassword} noValidate className="space-y-5">
             <KolomPassword
               id="pw-lama"
-              label="Password saat ini"
+              label={t('Password saat ini')}
               value={pw.lama}
               onChange={(e) => setPw((p) => ({ ...p, lama: e.target.value }))}
               onBlur={() => setTPw((t) => ({ ...t, lama: true }))}
-              error={tPw.lama ? errPw.lama : ''}
+              error={tPw.lama ? t(errPw.lama) : ''}
               autoComplete="current-password"
               disabled={simpanPw}
             />
 
             <KolomPassword
               id="pw-baru"
-              label="Password baru"
+              label={t('Password baru')}
               value={pw.baru}
               onChange={(e) => setPw((p) => ({ ...p, baru: e.target.value }))}
               onBlur={() => setTPw((t) => ({ ...t, baru: true }))}
-              error={tPw.baru ? errPw.baru : ''}
+              error={tPw.baru ? t(errPw.baru) : ''}
               autoComplete="new-password"
               disabled={simpanPw}
             >
@@ -345,7 +333,7 @@ export default function ProfilPengguna() {
                     ))}
                   </div>
                   <p className={`mt-1.5 text-xs font-semibold ${TEKS_KEKUATAN[kekuatan]}`}>
-                    Kekuatan password: {LABEL_KEKUATAN[kekuatan] || 'Terlalu pendek'}
+                    {t('Kekuatan password:')} {t(LABEL_KEKUATAN[kekuatan] || 'Terlalu pendek')}
                   </p>
                 </div>
               )}
@@ -353,11 +341,11 @@ export default function ProfilPengguna() {
 
             <KolomPassword
               id="pw-ulang"
-              label="Konfirmasi password baru"
+              label={t('Konfirmasi password baru')}
               value={pw.ulang}
               onChange={(e) => setPw((p) => ({ ...p, ulang: e.target.value }))}
               onBlur={() => setTPw((t) => ({ ...t, ulang: true }))}
-              error={tPw.ulang ? errPw.ulang : ''}
+              error={tPw.ulang ? t(errPw.ulang) : ''}
               autoComplete="new-password"
               disabled={simpanPw}
             />
@@ -367,13 +355,13 @@ export default function ProfilPengguna() {
                 Reset
               </button>
               <button type="submit" disabled={simpanPw} className={btnPrimer}>
-                {simpanPw ? 'Menyimpan...' : 'Simpan password'}
+                {simpanPw ? t('Menyimpan...') : t('Simpan password')}
               </button>
             </div>
           </form>
 
           <aside className="h-fit rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <h3 className="mb-3 text-sm font-bold text-blue-950">Syarat password</h3>
+            <h3 className="mb-3 text-sm font-bold text-blue-950">{t('Syarat password')}</h3>
 
             <ul className="space-y-3 text-sm">
               {syarat.map((s) => (
@@ -386,21 +374,19 @@ export default function ProfilPengguna() {
                   >
                     {s.ok ? '✓' : '•'}
                   </span>
-                  <span className={s.ok ? 'font-medium text-slate-800' : 'text-slate-600'}>{s.teks}</span>
+                  <span className={s.ok ? 'font-medium text-slate-800' : 'text-slate-600'}>{t(s.teks)}</span>
                 </li>
               ))}
             </ul>
 
-            <p className="mt-4 rounded-lg bg-blue-50 p-3 text-xs leading-relaxed text-blue-900">
-              Setelah password diubah, gunakan password baru saat login berikutnya.
-            </p>
+            <p className="mt-4 rounded-lg bg-blue-50 p-3 text-xs leading-relaxed text-blue-900">{t('Setelah password diubah, gunakan password baru saat login berikutnya.')}</p>
           </aside>
         </div>
       </section>
 
       <Notification
         open={Boolean(notice)}
-        message={notice?.message || ''}
+        message={t(notice?.message || '')}
         severity={notice?.type || 'success'}
         onClose={() => setNotice(null)}
       />

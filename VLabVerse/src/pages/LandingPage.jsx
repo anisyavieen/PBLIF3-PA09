@@ -8,6 +8,8 @@ import AnimationOutlinedIcon from '@mui/icons-material/AnimationOutlined'
 import TableChartOutlinedIcon from '@mui/icons-material/TableChartOutlined'
 import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
 
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+
 const API_URL = 'http://localhost:3000/api/landing-page'
 
 const defaultFeatures = [
@@ -69,6 +71,9 @@ const defaultKontak = {
 }
 
 export default function LandingPage() {
+  const { t, bahasa } = useBahasa()
+  // pakai isian Inggris dari admin kalau ada
+  const pilih = (id, en) => (bahasa === 'en' && en?.trim() ? en : t(id))
   const [konten, setKonten] = useState({
     hero: {
       judul: 'V-LabVerse',
@@ -116,6 +121,8 @@ export default function LandingPage() {
           return {
             judul: row?.title || item.judul,
             keterangan: row?.description || item.keterangan,
+            judul_en: row?.title_en,
+            keterangan_en: row?.description_en,
           }
         })
 
@@ -127,6 +134,8 @@ export default function LandingPage() {
           return {
             judul: row?.title || item.judul,
             keterangan: row?.description || item.keterangan,
+            judul_en: row?.title_en,
+            keterangan_en: row?.description_en,
           }
         })
 
@@ -137,6 +146,8 @@ export default function LandingPage() {
               hero?.description ||
               'Platform lab virtual untuk simulasi sains dan laju bakar roket.',
             gambar: hero?.image_url || '',
+            judul_en: hero?.title_en,
+            deskripsi_en: hero?.description_en,
           },
           fitur,
           langkah,
@@ -197,28 +208,26 @@ export default function LandingPage() {
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-6 pt-16 pb-32 md:grid-cols-2">
           <div>
             <h1 className="font-display text-5xl leading-none font-bold tracking-tight text-blue-900 uppercase sm:text-6xl lg:text-7xl">
-              {konten.hero.judul.replaceAll('-', '\u2011')}
+              {pilih(konten.hero.judul, konten.hero.judul_en).replaceAll('-', '\u2011')}
             </h1>
 
             <div className="mt-5 h-1 w-20 rounded-full bg-orange-500" />
 
             <p className="max-w-2xl text-lg leading-relaxed text-slate-600">
-              {konten.hero.deskripsi}
+              {pilih(konten.hero.deskripsi, konten.hero.deskripsi_en)}
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">
               <a
                 href="/uji-coba"
                 className="rounded-md bg-orange-500 px-8 py-3.5 font-display text-lg font-semibold text-white uppercase shadow-lg shadow-orange-500/30 transition hover:-translate-y-0.5 hover:bg-orange-600"
-              >
-                Mulai Uji Coba
-              </a>
+              >{t('Mulai Uji Coba')}</a>
             </div>
           </div>
 
           <img
             src={gambarHero}
-            alt="Ilustrasi roket V-LabVerse"
+            alt={t('Ilustrasi roket V-LabVerse')}
             className="mx-auto aspect-square w-full max-w-md animate-melayang object-cover [mask-image:radial-gradient(closest-side,black_65%,transparent)]"
           />
         </div>
@@ -230,13 +239,9 @@ export default function LandingPage() {
   id="fitur"
   className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20"
 >
-  <h2 className="font-display text-4xl font-bold text-blue-950 uppercase">
-    Fitur Utama
-  </h2>
+  <h2 className="font-display text-4xl font-bold text-blue-950 uppercase">{t('Fitur Utama')}</h2>
 
-  <p className="mt-3 max-w-xl leading-relaxed text-slate-600">
-    Fitur yang membantu proses simulasi laju bakar roket menjadi lebih mudah dan terstruktur.
-  </p>
+  <p className="mt-3 max-w-xl leading-relaxed text-slate-600">{t('Fitur yang membantu proses simulasi laju bakar roket menjadi lebih mudah dan terstruktur.')}</p>
 
   <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
     {konten.fitur.map((item, index) => {
@@ -254,7 +259,7 @@ export default function LandingPage() {
 
           {/* Judul */}
           <h3 className="font-display text-2xl leading-tight font-semibold text-slate-800">
-            {item.judul}
+            {pilih(item.judul, item.judul_en)}
           </h3>
 
           {/* Garis dekorasi */}
@@ -262,7 +267,7 @@ export default function LandingPage() {
 
           {/* Deskripsi */}
           <p className="mt-4 text-base leading-relaxed text-slate-600">
-            {item.keterangan}
+            {pilih(item.keterangan, item.keterangan_en)}
           </p>
         </article>
       )
@@ -277,15 +282,11 @@ export default function LandingPage() {
       >
         <div className="mx-auto grid max-w-6xl gap-12 px-6 md:grid-cols-2">
           <div className="self-start">
-            <h2 className="font-display text-4xl font-bold text-blue-950 uppercase">
-              Bagaimana Cara Kerjanya?
-            </h2>
+            <h2 className="font-display text-4xl font-bold text-blue-950 uppercase">{t('Bagaimana Cara Kerjanya?')}</h2>
 
             <div className="mt-4 h-1 w-20 rounded-full bg-orange-500" />
 
-            <p className="mt-5 max-w-md leading-relaxed text-slate-600">
-              Ikuti langkah sederhana untuk menjalankan simulasi laju bakar roket di V-LabVerse.
-            </p>
+            <p className="mt-5 max-w-md leading-relaxed text-slate-600">{t('Ikuti langkah sederhana untuk menjalankan simulasi laju bakar roket di V-LabVerse.')}</p>
           </div>
 
           <ol className="space-y-5 border-l-2 border-sky-300 pl-10">
@@ -299,11 +300,11 @@ export default function LandingPage() {
                 </div>
 
                 <h3 className="font-display text-2xl font-semibold text-slate-800">
-                  {item.judul}
+                  {pilih(item.judul, item.judul_en)}
                 </h3>
 
                 <p className="mt-1 text-base leading-relaxed text-slate-600">
-                  {item.keterangan}
+                  {pilih(item.keterangan, item.keterangan_en)}
                 </p>
               </li>
             ))}

@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+import TombolBahasa from '../components/TombolBahasa.jsx'
+
 const API_URL = 'http://localhost:3000/api/login'
 
 export default function Login() {
@@ -11,6 +14,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
 
   const navigate = useNavigate()
+  const { t } = useBahasa()
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -79,13 +83,16 @@ export default function Login() {
       <div className="absolute right-[16%] bottom-1/4 size-2 animate-pulse rounded-full bg-blue-500" />
 
       <section className="relative w-full max-w-md rounded-3xl border border-blue-100 bg-white p-7 shadow-2xl shadow-blue-200/60 sm:p-10">
+        <div className="mb-4 flex justify-end">
+          <TombolBahasa />
+        </div>
         <Link to="/" className="mx-auto block w-fit font-display text-2xl font-bold text-blue-950 uppercase">
           V-Lab<span className="text-blue-600">Verse</span>
         </Link>
 
-        <h1 className="mt-4 text-center text-2xl font-bold text-blue-950">Masuk ke V-LabVerse</h1>
+        <h1 className="mt-4 text-center text-2xl font-bold text-blue-950">{t('Masuk ke V-LabVerse')}</h1>
         <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-orange-500" />
-        <p className="mt-3 text-center text-sm">Masuk sebagai Admin atau Pengguna Umum untuk melanjutkan.</p>
+        <p className="mt-3 text-center text-sm">{t('Masuk sebagai Admin atau Pengguna Umum untuk melanjutkan.')}</p>
 
         <form onSubmit={handleLogin} className="mt-7 space-y-4">
           <div>
@@ -94,7 +101,7 @@ export default function Login() {
               id="email"
               name="email"
               type="email"
-              placeholder="Masukkan email di sini"
+              placeholder={t('Masukkan email di sini')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="username"
@@ -109,7 +116,7 @@ export default function Login() {
               id="password"
               name="password"
               type={lihatPassword ? 'text' : 'password'}
-              placeholder="Masukkan password di sini"
+              placeholder={t('Masukkan password di sini')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
@@ -125,11 +132,11 @@ export default function Login() {
               onChange={(e) => setLihatPassword(e.target.checked)}
               className="size-4 accent-blue-600"
             />
-            Lihat password
+            {t('Lihat password')}
           </label>
 
           {error && (
-            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{t(error)}</p>
           )}
 
           <button
@@ -137,13 +144,13 @@ export default function Login() {
             disabled={loading}
             className="w-full cursor-pointer rounded-full bg-orange-500 py-3 font-semibold text-white shadow-lg shadow-orange-200 transition hover:bg-orange-600 disabled:cursor-wait disabled:opacity-70"
           >
-            {loading ? 'Memproses...' : 'Masuk'}
+            {loading ? t('Memproses...') : t('Masuk')}
           </button>
         </form>
 
         <p className="mt-5 text-center text-sm">
-          Belum punya akun?{' '}
-          <Link to="/register" className="font-semibold text-blue-700 hover:underline">Daftar</Link>
+          {t('Belum punya akun?')}{' '}
+          <Link to="/register" className="font-semibold text-blue-700 hover:underline">{t('Daftar')}</Link>
         </p>
       </section>
     </main>

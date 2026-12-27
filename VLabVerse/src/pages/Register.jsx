@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+import TombolBahasa from '../components/TombolBahasa.jsx'
+
 const API_URL = 'http://localhost:3000/api/register'
 
 const kolom = [
@@ -26,6 +29,7 @@ export default function Register() {
   const [error, setError] = useState('')
   const [berhasil, setBerhasil] = useState('')
   const [loading, setLoading] = useState(false)
+  const { t } = useBahasa()
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -89,30 +93,32 @@ export default function Register() {
       <div className="absolute right-[16%] bottom-1/4 size-2 animate-pulse rounded-full bg-blue-500" />
 
       <section className="relative w-full max-w-md rounded-3xl border border-blue-100 bg-white p-7 shadow-2xl shadow-blue-200/60 sm:p-10">
+        <div className="mb-4 flex justify-end">
+          <TombolBahasa />
+        </div>
         <Link to="/" className="mx-auto block w-fit font-display text-2xl font-bold text-blue-950 uppercase">
           V-Lab<span className="text-blue-600">Verse</span>
         </Link>
 
-        <h1 className="mt-4 text-center text-2xl font-bold text-blue-950">Buat Akun Baru</h1>
+        <h1 className="mt-4 text-center text-2xl font-bold text-blue-950">{t('Buat Akun Baru')}</h1>
         <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-orange-500" />
-        <p className="mt-3 text-center text-sm">Daftar sebagai Pengguna Umum untuk mulai menggunakan laboratorium virtual.</p>
+        <p className="mt-3 text-center text-sm">{t('Daftar sebagai Pengguna Umum untuk mulai menggunakan laboratorium virtual.')}</p>
 
         {berhasil ? (
           <div className="mt-7 text-center" role="status">
-            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 font-medium text-emerald-700">{berhasil}</p>
-            <Link to="/login" className="mt-5 block rounded-full bg-orange-500 py-3 font-semibold text-white transition hover:bg-orange-600">
-              Masuk Sekarang
-            </Link>
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 font-medium text-emerald-700">{t(berhasil)}</p>
+            <Link to="/login" className="mt-5 block rounded-full bg-orange-500 py-3 font-semibold text-white transition hover:bg-orange-600">{t('Masuk Sekarang')}</Link>
           </div>
         ) : (
           <form onSubmit={handleRegister} className="mt-7 space-y-4">
             {kolom.map(({ name, label, type, ...atribut }) => (
               <div key={name}>
-                <label htmlFor={name} className="mb-1.5 block text-sm font-semibold text-slate-700">{label}</label>
+                <label htmlFor={name} className="mb-1.5 block text-sm font-semibold text-slate-700">{t(label)}</label>
                 <input
                   {...atribut}
                   id={name}
                   name={name}
+                  placeholder={t(atribut.placeholder)}
                   type={type === 'password' && lihatPassword ? 'text' : type}
                   value={form[name]}
                   onChange={handleChange}
@@ -121,13 +127,9 @@ export default function Register() {
                 />
                 {name === 'password' && (
                   <>
-                    <p className="mt-1.5 text-xs text-slate-500">
-                      Minimal 8 karakter, kombinasi huruf dan angka.
-                    </p>
+                    <p className="mt-1.5 text-xs text-slate-500">{t('Minimal 8 karakter, kombinasi huruf dan angka.')}</p>
                     {form.password && !cekFormatPassword(form.password) && !/[^A-Za-z0-9]/.test(form.password) && (
-                      <p className="mt-1 text-xs text-orange-600">
-                        Disarankan menambahkan simbol (!, @, #) agar password lebih kuat.
-                      </p>
+                      <p className="mt-1 text-xs text-orange-600">{t('Disarankan menambahkan simbol (!, @, #) agar password lebih kuat.')}</p>
                     )}
                   </>
                 )}
@@ -141,11 +143,11 @@ export default function Register() {
                 onChange={(e) => setLihatPassword(e.target.checked)}
                 className="size-4 accent-blue-600"
               />
-              Lihat password
+              {t('Lihat password')}
             </label>
 
             {error && (
-              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{t(error)}</p>
             )}
 
             <button
@@ -153,15 +155,15 @@ export default function Register() {
               disabled={loading}
               className="w-full cursor-pointer rounded-full bg-orange-500 py-3 font-semibold text-white shadow-lg shadow-orange-200 transition hover:bg-orange-600 disabled:cursor-wait disabled:opacity-70"
             >
-              {loading ? 'Memproses...' : 'Daftar'}
+              {loading ? t('Memproses...') : t('Daftar')}
             </button>
           </form>
         )}
 
         {!berhasil && (
           <p className="mt-5 text-center text-sm">
-            Sudah punya akun?{' '}
-            <Link to="/login" className="font-semibold text-blue-700 hover:underline">Masuk</Link>
+            {t('Sudah punya akun?')}{' '}
+            <Link to="/login" className="font-semibold text-blue-700 hover:underline">{t('Masuk')}</Link>
           </p>
         )}
       </section>

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react' // BARU: tambah useRef
 import Navbar from '../components/Navbar.jsx'
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+
 import { simpanHasilSimulasi } from '../components/RiwayatSimulasi.jsx' // BARU
 import PopUpHasilSimulasi from "../components/PopUpHasilSimulasi";
 import AnimasiPembakaran from '../components/AnimasiPembakaran.jsx'
@@ -78,13 +80,16 @@ async function muatParameter() {
   }
 }
 
-const format = (number, digits = 2) =>
-  number.toLocaleString('id-ID', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })
+
 
 export default function UjiCoba({ embedded = false }) {
+  const { t, bahasa } = useBahasa()
+  const format = (number, digits = 2) =>
+    number.toLocaleString(bahasa === 'en' ? 'en-US' : 'id-ID', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    })
+
   const [params, setParams] = useState(DEFAULTS)
   const [running, setRunning] = useState(false)
   const [elapsed, setElapsed] = useState(0)
@@ -298,7 +303,7 @@ export default function UjiCoba({ embedded = false }) {
           <select
             value={selectedModule}
             onChange={(event) => setSelectedModule(event.target.value)}
-            aria-label="Pilih modul simulasi"
+            aria-label={t('uji.pilihModul')}
             className="w-64 cursor-pointer rounded-full border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-950 shadow-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
           >
             {modules.length > 0 ? (
@@ -307,12 +312,16 @@ export default function UjiCoba({ embedded = false }) {
                   key={item.id ?? item._id}
                   value={String(item.id ?? item._id)}
                 >
-                  Modul {item.nama ?? item.name}
+                  {t('uji.modul', {
+                    nama: (item.nama ?? item.name ?? '').toLowerCase() === 'laju bakar'
+                      ? t('uji.lajuBakarNama')
+                      : item.nama ?? item.name,
+                  })}
                 </option>
               ))
             ) : (
               <option value="" disabled>
-                Belum ada modul aktif
+                {t('uji.kosong')}
               </option>
             )}
           </select>
@@ -321,33 +330,33 @@ export default function UjiCoba({ embedded = false }) {
         {isModulLajuBakar ? (
           <>
             <section className={kartu}>
-              <h2 className={judulSeksi}>⚙ Parameter Propelan</h2>
+              <h2 className={judulSeksi}>⚙ {t('uji.parameter')}</h2>
               <div className={garisAksen} />
               <div className="space-y-5">
                 <NilaiTetap
-                  label="Koefisien laju bakar (a)"
+                  label={t('uji.koef')}
                   display={format(params.coefficient)}
-                  description="Nilai tetap hasil kalibrasi pengujian pembakaran."
+                  description={t('uji.tetap')}
                 />
 
                 <NilaiTetap
-                  label="Eksponen tekanan (n)"
+                  label={t('uji.eksp')}
                   display={format(params.exponent, 3)}
-                  description="Nilai tetap hasil kalibrasi pengujian pembakaran."
+                  description={t('uji.tetap')}
                 />
               </div>
             </section>
 
             <section className={kartu}>
-              <h2 className={judulSeksi}>Kondisi Pembakaran</h2>
+              <h2 className={judulSeksi}>{t('uji.kondisi')}</h2>
               <div className={garisAksen} />
 
               <div className="space-y-5">
                 <Parameter
-                  label="Tekanan ruang bakar (Pc)"
+                  label={t('uji.tekanan')}
                   value={params.pressure}
                   display={`${format(params.pressure, 1)} ${satuanP}`}
-                  description="Tekanan yang digunakan dalam model."
+                  description={t('uji.tekananKet')}
                   min={ambilBatas('pc', 'min')}
                   max={ambilBatas('pc', 'max')}
                   step="1"
@@ -363,7 +372,7 @@ export default function UjiCoba({ embedded = false }) {
                 onClick={startSimulation}
                 disabled={running || remaining <= 0}
               >
-                {running ? 'Simulasi berjalan...' : 'Jalankan simulasi'}
+                {running ? t('uji.berjalanTombol') : t('uji.jalankan')}
               </button>
               <button
                 className="cursor-pointer rounded-full border border-red-300 bg-white px-6 py-3 font-semibold text-red-600 transition hover:bg-red-50"
@@ -380,23 +389,23 @@ export default function UjiCoba({ embedded = false }) {
                 }}
                 disabled={running || progress < 0.999}
               >
-                Lihat hasil
+                {t('uji.lihat')}
               </button>
             </div>
 
             <section className={kartu}>
-              <h2 className={judulSeksi}>✦ Animasi Pembakaran</h2>
+              <h2 className={judulSeksi}>✦ {t('uji.animasi')}</h2>
               <div className={garisAksen} />
 
               <div className="flex min-h-64 flex-col items-center justify-center overflow-hidden rounded-2xl bg-blue-50/60 px-4 py-6">
                 <div className="mb-6 text-xs font-medium text-slate-500">
                   {running
-                    ? 'Simulasi sedang berjalan'
+                    ? t('uji.berjalan')
                     : remaining <= 0
-                      ? 'Simulasi selesai'
+                      ? t('uji.selesai')
                       : elapsed > 0
-                        ? 'Simulasi dijeda'
-                        : 'Propelan siap disimulasikan'}
+                        ? t('uji.jeda')
+                        : t('uji.siap')}
                 </div>
 
               <AnimasiPembakaran progress={progress} running={running} sisa={format(remaining)} />
@@ -415,19 +424,19 @@ export default function UjiCoba({ embedded = false }) {
 
               <div className="mt-5 grid grid-cols-3 gap-3 sm:gap-5">
                 <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
-                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">Waktu</h3>
+                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">{t('uji.waktu')}</h3>
                   <p className="text-base font-bold text-blue-950 tabular-nums sm:text-xl">
                     {format(visualTime, 3)} s
                   </p>
                 </div>
                 <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
-                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">Propelan tersisa</h3>
+                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">{t('uji.sisa')}</h3>
                   <p className="text-base font-bold text-red-600 tabular-nums sm:text-xl">
                     {format(remaining, 2)} mm
                   </p>
                 </div>
                 <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
-                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">Laju bakar</h3>
+                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">{t('uji.laju')}</h3>
                   <p className="text-base font-bold text-blue-950 tabular-nums sm:text-xl">
                     {format(burnRate, 2)} mm/s
                   </p>
@@ -435,8 +444,7 @@ export default function UjiCoba({ embedded = false }) {
               </div>
 
               <p className="mt-4 text-center text-xs leading-relaxed text-slate-400">
-                Animasi berjalan {SKALA_ANIMASI}× lebih lambat agar mudah diamati.
-                Waktu yang ditampilkan adalah waktu pembakaran sebenarnya.
+                {t('uji.catatan', { skala: SKALA_ANIMASI })}
               </p>
             </section>
 
@@ -483,11 +491,10 @@ export default function UjiCoba({ embedded = false }) {
         ) : (
           <div className={`${kartu} flex min-h-80 flex-col items-center justify-center text-center`}>
             <h2 className="mb-3 text-2xl font-bold text-blue-950">
-              Modul Sedang Dikembangkan
+              {t('uji.dikembangkan')}
             </h2>
             <p className="text-slate-500">
-              Modul ini sedang dalam tahap pengembangan.
-              Nantikan fitur selanjutnya!
+              {t('uji.nantikan')}
             </p>
           </div>
         )}

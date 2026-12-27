@@ -1,4 +1,6 @@
 import './AnimasiPembakaran.css'
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+
 
 // Penampang motor roket (nozzle di kiri): propelan terbakar dari kiri ke kanan,
 // ruang bakar terisi gas panas, lalu gas keluar lewat nozzle ke kiri.
@@ -27,6 +29,7 @@ const ASAP = [
 ]
 
 export default function AnimasiPembakaran({ progress = 0, running = false, sisa = '' }) {
+  const { t } = useBahasa()
   const p = Math.min(1, Math.max(0, progress))
   const xFront = KANAN - p * (KANAN - KIRI)
   const adaGas = p > 0.001
@@ -37,7 +40,7 @@ export default function AnimasiPembakaran({ progress = 0, running = false, sisa 
       viewBox="0 0 620 190"
       className={`motor-svg ${running ? 'motor-running' : 'motor-idle'}`}
       role="img"
-      aria-label={`Visualisasi pembakaran propelan pada motor roket, ${sisa} mm tersisa`}
+      aria-label={t('motor.aria', { sisa })}
     >
       <defs>
         <linearGradient id="motor-steel" x1="0" y1="0" x2="0" y2="1">
@@ -193,8 +196,8 @@ export default function AnimasiPembakaran({ progress = 0, running = false, sisa 
 
       {/* Label */}
       <g fill="#94a3b8" fontSize="11" textAnchor="middle">
-        <text x="510" y="168">Propelan</text>
-        <text x="375" y="168">Ruang bakar</text>
+        <text x="510" y="168">{t('motor.propelan')}</text>
+        <text x="375" y="168">{t('motor.ruang')}</text>
         <text x="225" y="168">Nozzle</text>
       </g>
     </svg>

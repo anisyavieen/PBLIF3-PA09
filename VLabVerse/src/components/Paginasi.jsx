@@ -1,3 +1,5 @@
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+
 export const PER_HALAMAN = 5
 
 function daftarNomor(aktif, total) {
@@ -12,6 +14,9 @@ const tombol =
 const biasa = 'border-slate-300 bg-white text-slate-700 enabled:hover:border-blue-600 enabled:hover:bg-blue-50'
 
 export default function Paginasi({ halaman, totalData, onGanti }) {
+  const { t: terjemah } = useBahasa()
+  // halaman admin tetap bahasa Indonesia
+  const t = (x) => (window.location.pathname.startsWith('/pengguna') ? terjemah(x) : x)
   const totalHalaman = Math.ceil(totalData / PER_HALAMAN)
   if (totalHalaman <= 1) return null
 
@@ -21,10 +26,10 @@ export default function Paginasi({ halaman, totalData, onGanti }) {
   return (
     <nav aria-label="Halaman riwayat" className="mt-4 flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-slate-500">
-        Data {awal}–{akhir} dari {totalData}
+        Data {awal}–{akhir} {t('dari')} {totalData}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" aria-label="Halaman sebelumnya" disabled={halaman === 1} onClick={() => onGanti(halaman - 1)} className={`${tombol} ${biasa}`}>
+        <button type="button" aria-label={t('Halaman sebelumnya')} disabled={halaman === 1} onClick={() => onGanti(halaman - 1)} className={`${tombol} ${biasa}`}>
           ‹
         </button>
         {daftarNomor(halaman, totalHalaman).map((n) =>
@@ -42,7 +47,7 @@ export default function Paginasi({ halaman, totalData, onGanti }) {
             </button>
           ),
         )}
-        <button type="button" aria-label="Halaman berikutnya" disabled={halaman === totalHalaman} onClick={() => onGanti(halaman + 1)} className={`${tombol} ${biasa}`}>
+        <button type="button" aria-label={t('Halaman berikutnya')} disabled={halaman === totalHalaman} onClick={() => onGanti(halaman + 1)} className={`${tombol} ${biasa}`}>
           ›
         </button>
       </div>

@@ -1,9 +1,13 @@
 import { NavLink, useNavigate } from 'react-router-dom'
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+import TombolBahasa from './TombolBahasa.jsx'
+
 import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined'
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined'
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined'
 
 const MENU_ADMIN = [
   {
@@ -35,12 +39,12 @@ const MENU_SUPER_ADMIN = [
 const MENU_PENGGUNA = [
   {
     to: '/pengguna/uji-coba',
-    label: 'Uji Coba',
+    label: 'side.uji',
     icon: <ScienceOutlinedIcon />,
   },
   {
     to: '/pengguna/riwayat',
-    label: 'Hasil Simulasi',
+    label: 'side.hasil',
     icon: <HistoryOutlinedIcon />,
   },
 ]
@@ -49,7 +53,7 @@ const MENU_PENGGUNA = [
 const PANEL = {
   super_admin: { judul: 'Panel Super Admin', menu: MENU_SUPER_ADMIN, profil: '/dashboard/profil' },
   admin: { judul: 'Panel Admin', menu: MENU_ADMIN, profil: null },
-  pengguna: { judul: 'Panel Pengguna Umum', menu: MENU_PENGGUNA, profil: '/pengguna/profil' },
+  pengguna: { judul: 'side.panel', menu: MENU_PENGGUNA, profil: '/pengguna/profil' },
 }
 
 function getStoredUser() {
@@ -62,9 +66,13 @@ function getStoredUser() {
 
 function Sidebar({ open = false, onClose }) {
   const navigate = useNavigate()
+  const { t: terjemah } = useBahasa()
   const user = getStoredUser()
 
   const panel = PANEL[user.role] || PANEL.pengguna
+  // admin dan super admin tetap bahasa Indonesia
+  const penguji = panel === PANEL.pengguna
+  const t = (teks) => (penguji ? terjemah(teks) : teks)
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -101,7 +109,7 @@ function Sidebar({ open = false, onClose }) {
             <span>V-LabVerse</span>
           </div>
           <p className="mt-1 text-sm text-sky-300">
-            {panel.judul}
+            {t(panel.judul)}
           </p>
         </div>
 
@@ -119,17 +127,22 @@ function Sidebar({ open = false, onClose }) {
               onClick={onClose}
             >
               {item.icon}
-              <span>{item.label}</span>
+              <span>{t(item.label)}</span>
             </NavLink>
           ))}
         </nav>
 
         <div className="border-t border-white/10 p-5">
+          {penguji && (
+            <div className="mb-4">
+              <TombolBahasa />
+            </div>
+          )}
           {panel.profil ? (
             // Klik blok nama & email untuk membuka halaman profil
             <NavLink
               to={panel.profil}
-              title="Ubah profil dan password"
+              title={penguji ? terjemah('side.profil') : 'Ubah profil dan password'}
               aria-label="Buka halaman profil"
               onClick={onClose}
               className={({ isActive }) =>
@@ -138,7 +151,10 @@ function Sidebar({ open = false, onClose }) {
                 }`
               }
             >
-              {infoUser}
+              <span className="flex items-center justify-between gap-2">
+                <span className="min-w-0">{infoUser}</span>
+                <ManageAccountsOutlinedIcon fontSize="small" className="shrink-0 text-sky-300" />
+              </span>
             </NavLink>
           ) : (
             <div>{infoUser}</div>
@@ -150,7 +166,7 @@ function Sidebar({ open = false, onClose }) {
             onClick={handleLogout}
           >
             <LogoutOutlinedIcon />
-            <span>Keluar</span>
+            <span>{penguji ? terjemah('side.keluar') : 'Keluar'}</span>
           </button>
         </div>
       </aside>

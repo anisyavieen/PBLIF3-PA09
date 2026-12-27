@@ -1,16 +1,6 @@
 import EditOutlined from '@mui/icons-material/EditOutlined'
 import { batasiDesimal, rapikan } from './AturanParameter'
 
-// Satu baris parameter: nama + satuan + keterangan, input min/default/maks, tombol ubah.
-// Semua parameter adalah parameter bawaan yang dipakai rumus, jadi tidak ada tombol hapus.
-// errors = hasil validasiBatas(param), contoh { max: 'Maks harus lebih besar dari min' }
-// defOtomatis = true -> kolom Default terkunci karena mengikuti nilai jenis propelan pertama
-//
-// Isian min/default/maks dibatasi mengikuti jumlah desimal parameter (param.dec):
-// saat mengetik angka desimal yang berlebih dibuang, saat selesai mengisi angkanya dirapikan.
-
-// Grid dipakai bersama oleh header kolom (di KelolaParameter) dan baris ini
-// supaya kolom Min / Default / Maks selalu sejajar.
 export const GRID_CLS =
   'grid grid-cols-1 items-center gap-x-4 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto_2.5rem]'
 export const NUMS_CLS = 'grid grid-cols-3 gap-3 md:w-72'
