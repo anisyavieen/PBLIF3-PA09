@@ -300,31 +300,48 @@ export default function UjiCoba({ embedded = false }) {
 
       <main className={`mx-auto max-w-4xl space-y-6 ${embedded ? '' : 'px-4 py-8 sm:px-6'}`}>
         <div className="flex justify-center">
-          <select
-            value={selectedModule}
-            onChange={(event) => setSelectedModule(event.target.value)}
-            aria-label={t('uji.pilihModul')}
-            className="w-64 cursor-pointer rounded-full border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-950 shadow-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
-          >
-            {modules.length > 0 ? (
-              modules.map((item) => (
-                <option
-                  key={item.id ?? item._id}
-                  value={String(item.id ?? item._id)}
-                >
-                  {t('uji.modul', {
-                    nama: (item.nama ?? item.name ?? '').toLowerCase() === 'laju bakar'
-                      ? t('uji.lajuBakarNama')
-                      : item.nama ?? item.name,
-                  })}
+          <div className="relative w-64">
+            <select
+              value={selectedModule}
+              onChange={(event) => setSelectedModule(event.target.value)}
+              aria-label={t('uji.pilihModul')}
+              className="w-full cursor-pointer appearance-none rounded-full border border-blue-200 bg-white py-2.5 pr-11 pl-4 text-sm font-semibold text-blue-950 shadow-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
+            >
+              {modules.length > 0 ? (
+                modules.map((item) => (
+                  <option
+                    key={item.id ?? item._id}
+                    value={String(item.id ?? item._id)}
+                  >
+                    {t('uji.modul', {
+                      nama: (item.nama ?? item.name ?? '').toLowerCase() === 'laju bakar'
+                        ? t('uji.lajuBakarNama')
+                        : item.nama ?? item.name,
+                    })}
+                  </option>
+                ))
+              ) : (
+                <option value="" disabled>
+                  {t('uji.kosong')}
                 </option>
-              ))
-            ) : (
-              <option value="" disabled>
-                {t('uji.kosong')}
-              </option>
-            )}
-          </select>
+              )}
+            </select>
+
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-blue-950"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </div>
         </div>
 
         {isModulLajuBakar ? (
