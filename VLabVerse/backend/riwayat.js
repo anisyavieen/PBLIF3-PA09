@@ -16,8 +16,8 @@ router.post("/", loginOpsional, async (req, res) => {
     return res.json({ message: "Uji coba admin tidak dicatat." });
   }
 
-  const { modul, jenis, a, n, pc, satuan, hasil } = req.body;
-  if (!modul || !jenis || ![a, n, pc, hasil].every(Number.isFinite)) {
+  const { modul, jenis, a, n, p, satuan, hasil } = req.body;
+  if (!modul || !jenis || ![a, n, p, hasil].every(Number.isFinite)) {
     return res.status(400).json({ message: "Data simulasi tidak lengkap." });
   }
 
@@ -27,7 +27,7 @@ router.post("/", loginOpsional, async (req, res) => {
       nama: user?.nama ?? null,
       email: user?.email ?? null,
       role: user?.role ?? null,
-      modul, jenis, a, n, pc,
+      modul, jenis, a, n, p,
       satuan: satuan || "Bar",
       hasil,
     }]);

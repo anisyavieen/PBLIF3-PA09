@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import Navbar from '../components/Navbar.jsx'
 import Footer from '../components/Footer.jsx'
@@ -16,45 +15,69 @@ const defaultFeatures = [
   {
     judul: 'Perhitungan Laju Bakar',
     keterangan:
-      'Menghitung laju bakar berdasarkan parameter propelan dan kondisi pengujian.',
+      'Menghitung laju bakar propelan dengan model r = a × P^n berdasarkan koefisien a, eksponen n, dan tekanan ruang bakar.',
+    judul_en: 'Burn Rate Calculation',
+    keterangan_en:
+      'Calculates the propellant burn rate with the model r = a × P^n from coefficient a, exponent n, and chamber pressure.',
   },
   {
-    judul: 'Simulasi Pembakaran',
+    judul: 'Animasi Pembakaran',
     keterangan:
-      'Menampilkan simulasi proses pembakaran melalui animasi visual.',
+      'Menampilkan proses pembakaran propelan pada penampang motor roket melalui animasi yang bergerak sesuai progres simulasi.',
+    judul_en: 'Burn Animation',
+    keterangan_en:
+      'Shows the propellant burning inside a rocket motor cross-section with an animation that follows the simulation progress.',
   },
   {
     judul: 'Hasil Perhitungan',
     keterangan:
-      'Menampilkan hasil perhitungan secara terstruktur dalam bentuk tabel.',
+      'Menampilkan laju bakar, progres pembakaran, rumus, dan parameter pengujian secara ringkas dan mudah dibaca.',
+    judul_en: 'Calculation Results',
+    keterangan_en:
+      'Presents the burn rate, burn progress, formula, and test parameters in a clear and compact way.',
   },
   {
     judul: 'Ekspor Data CSV',
     keterangan:
-      'Mengunduh hasil perhitungan untuk dokumentasi dan analisis lebih lanjut.',
+      'Mengunduh hasil simulasi dalam format CSV untuk dokumentasi dan analisis lebih lanjut.',
+    judul_en: 'CSV Data Export',
+    keterangan_en:
+      'Downloads the simulation results as a CSV file for documentation and further analysis.',
   },
 ]
 
 const defaultSteps = [
   {
-    judul: 'Pilih Parameter',
+    judul: 'Atur Tekanan',
     keterangan:
-      'Tentukan jenis propelan dan masukkan parameter pengujian yang dibutuhkan.',
+      'Geser slider tekanan ruang bakar (P) sesuai rentang yang ditetapkan. Koefisien a dan eksponen n bernilai tetap.',
+    judul_en: 'Set the Pressure',
+    keterangan_en:
+      'Move the chamber pressure (P) slider within the allowed range. Coefficient a and exponent n are fixed.',
   },
   {
     judul: 'Jalankan Simulasi',
     keterangan:
-      'Mulai simulasi untuk memproses parameter yang sudah dimasukkan.',
+      'Tekan tombol Jalankan, lalu amati animasi pembakaran propelan beserta progresnya.',
+    judul_en: 'Run the Simulation',
+    keterangan_en:
+      'Press Run, then watch the propellant burn animation and its progress.',
   },
   {
     judul: 'Lihat Hasil',
     keterangan:
-      'Lihat hasil perhitungan laju bakar dan animasi pembakaran yang ditampilkan.',
+      'Setelah pembakaran selesai, hasil laju bakar dan parameter pengujian tampil otomatis.',
+    judul_en: 'View the Results',
+    keterangan_en:
+      'When the burn is complete, the burn rate and test parameters appear automatically.',
   },
   {
     judul: 'Unduh Data',
     keterangan:
-      'Unduh hasil perhitungan dalam format CSV untuk dokumentasi dan analisis.',
+      'Unduh hasil dalam format CSV. Pengguna yang masuk juga dapat melihat riwayat uji cobanya.',
+    judul_en: 'Download the Data',
+    keterangan_en:
+      'Download the results as CSV. Signed-in users can also view their test history.',
   },
 ]
 
@@ -121,8 +144,8 @@ export default function LandingPage() {
           return {
             judul: row?.title || item.judul,
             keterangan: row?.description || item.keterangan,
-            judul_en: row?.title_en,
-            keterangan_en: row?.description_en,
+            judul_en: row?.title_en || item.judul_en,
+            keterangan_en: row?.description_en || item.keterangan_en,
           }
         })
 
@@ -134,8 +157,8 @@ export default function LandingPage() {
           return {
             judul: row?.title || item.judul,
             keterangan: row?.description || item.keterangan,
-            judul_en: row?.title_en,
-            keterangan_en: row?.description_en,
+            judul_en: row?.title_en || item.judul_en,
+            keterangan_en: row?.description_en || item.keterangan_en,
           }
         })
 

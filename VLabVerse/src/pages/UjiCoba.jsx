@@ -38,7 +38,7 @@ function olahDataParameter(data) {
       if (!p.kode) return
 
       const kode =
-        String(p.kode).toLowerCase() === 'p' ? 'pc' : String(p.kode).toLowerCase()
+        String(p.kode).toLowerCase() === 'pc' ? 'p' : String(p.kode).toLowerCase()
       const min = angka(p.min)
       const max = angka(p.max)
       const def = angka(p.def)
@@ -63,7 +63,7 @@ const PARAMETER_DUMMY = {
       params: [
         { kode: 'a', min: '0,10', def: '0,31', max: '5,00', unit: '' },
         { kode: 'n', min: '0,000', def: '0,500', max: '1,000', unit: '' },
-        { kode: 'pc', min: '10,0', def: '69,0', max: '200,0', unit: 'Bar' },
+        { kode: 'p', min: '10,0', def: '69,0', max: '200,0', unit: 'Bar' },
       ],
     },
   ],
@@ -114,7 +114,7 @@ export default function UjiCoba({ embedded = false }) {
   const remaining = Math.max(0, params.web - consumed)
   const progress = params.web > 0 ? consumed / params.web : 0
   const batas = dataParameter.batas
-  const satuanP = dataParameter.satuan.pc || 'Bar'
+  const satuanP = dataParameter.satuan.p || 'Bar'
 
   const ambilBatas = (kode, jenis) =>
     batas[kode]?.[jenis] ?? RENTANG_CADANGAN[jenis]
@@ -213,7 +213,7 @@ export default function UjiCoba({ embedded = false }) {
       coefficient: nilai.a ?? previous.coefficient,
       exponent: nilai.n ?? previous.exponent,
       density: nilai.rho ?? previous.density,
-      pressure: nilai.pc ?? previous.pressure,
+      pressure: nilai.p ?? previous.pressure,
       area: nilai.ab ?? previous.area,
       web: nilai.wb ?? previous.web,
     }))
@@ -240,7 +240,7 @@ export default function UjiCoba({ embedded = false }) {
     a: params.coefficient,
     n: params.exponent,
     rho: params.density,
-    pc: params.pressure,
+    p: params.pressure,
     ab: params.area,
     wb: params.web,
     hasil: burnRate,
@@ -273,12 +273,12 @@ export default function UjiCoba({ embedded = false }) {
   const dataHasilSimulasi = {
     koefisien: format(params.coefficient),
     eksponenTekanan: format(params.exponent, 3),
-    tekanan: `${format(params.pressure, 1)} ${satuanP}`,
+    tekanan: `${format(params.pressure, 0)} ${satuanP}`,
     tebalPropelan: `${format(params.web, 1)} mm`,
     waktuPembakaran: `${format(visualTime, 3)} s`,
-    lajuBakar: `${format(burnRate, 2)} mm/s`,
+    lajuBakar: format(burnRate, 3),
     progresPembakaran: `${format(progress * 100, 1)}%`,
-    rumus: `r = ${format(params.coefficient)} × ${format(params.pressure, 1)}^${format(params.exponent, 3)} = ${format(burnRate, 2)} mm/s`,
+    rumus: `r = ${format(params.coefficient)} × ${format(params.pressure, 0)}^${format(params.exponent, 3)} = ${format(burnRate, 3)}`,
   }
 
   const modulTerpilih = modules.find(
@@ -374,8 +374,8 @@ export default function UjiCoba({ embedded = false }) {
                   value={params.pressure}
                   display={`${format(params.pressure, 1)} ${satuanP}`}
                   description={t('uji.tekananKet')}
-                  min={ambilBatas('pc', 'min')}
-                  max={ambilBatas('pc', 'max')}
+                  min={ambilBatas('p', 'min')}
+                  max={ambilBatas('p', 'max')}
                   step="1"
                   onChange={(value) => updateParam('pressure', value)}
                   disabled={running}
@@ -426,43 +426,33 @@ export default function UjiCoba({ embedded = false }) {
                 </div>
 
               <AnimasiPembakaran progress={progress} running={running} sisa={format(remaining)} />
+              </div>
 
-                <div className="mt-6 flex w-full max-w-xs items-center gap-3 text-xs text-slate-500">
-                  <span>0%</span>
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-blue-100">
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5">
+                <div className="rounded-2xl border border-blue-100 bg-white p-4 text-center">
+                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">
+                    {bahasa === 'en' ? 'Progress' : 'Progres'}
+                  </h3>
+                  <p className="text-2xl font-bold text-blue-950 tabular-nums sm:text-3xl">
+                    {format(progress * 100, 1)}%
+                  </p>
+                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-blue-100">
                     <div
                       className="h-full bg-linear-to-r from-amber-400 to-red-500 transition-[width] duration-150 ease-linear"
                       style={{ width: `${progress * 100}%` }}
                     />
                   </div>
-                  <span>{format(progress * 100, 0)}%</span>
                 </div>
-              </div>
 
-              <div className="mt-5 grid grid-cols-3 gap-3 sm:gap-5">
-                <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
-                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">{t('uji.waktu')}</h3>
-                  <p className="text-base font-bold text-blue-950 tabular-nums sm:text-xl">
-                    {format(visualTime, 3)} s
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
-                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">{t('uji.sisa')}</h3>
-                  <p className="text-base font-bold text-red-600 tabular-nums sm:text-xl">
-                    {format(remaining, 2)} mm
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-blue-100 bg-white p-3 text-center sm:p-4">
-                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">{t('uji.laju')}</h3>
-                  <p className="text-base font-bold text-blue-950 tabular-nums sm:text-xl">
-                    {format(burnRate, 2)} mm/s
+                <div className="rounded-2xl border border-blue-100 bg-white p-4 text-center">
+                  <h3 className="mb-1.5 text-xs font-semibold text-slate-500 sm:text-sm">
+                    {t('uji.laju')}
+                  </h3>
+                  <p className="text-2xl font-bold text-blue-950 tabular-nums sm:text-3xl">
+                    {format(burnRate, 3)}
                   </p>
                 </div>
               </div>
-
-              <p className="mt-4 text-center text-xs leading-relaxed text-slate-400">
-                {t('uji.catatan', { skala: SKALA_ANIMASI })}
-              </p>
             </section>
 
             {showResult && (
