@@ -1,24 +1,5 @@
 import { useEffect, useState } from "react";
 
-// Isi dan urutan baris pada file CSV
-const BARIS_CSV = [
-  ["Laju bakar", "lajuBakar"],
-  ["Waktu pembakaran", "waktuPembakaran"],
-  ["Progres pembakaran", "progresPembakaran"],
-  ["Koefisien laju bakar (a)", "koefisien"],
-  ["Eksponen tekanan (n)", "eksponenTekanan"],
-  ["Tekanan ruang bakar (Pc)", "tekanan"],
-  ["Tebal propelan (Wb)", "tebalPropelan"],
-  ["Rumus", "rumus"],
-];
-
-// "9,35 mm/s" -> ["9,35", "mm/s"]
-const pisahSatuan = (teks) => {
-  const text = String(teks ?? "-");
-  const i = text.lastIndexOf(" ");
-  return i === -1 ? [text, ""] : [text.slice(0, i), text.slice(i + 1)];
-};
-
 // "100,0%" -> 100 (untuk lebar progress bar)
 const keAngka = (teks) => {
   const angka = parseFloat(String(teks ?? "").replace(",", "."));
@@ -43,9 +24,14 @@ function PopUpHasilSimulasi({ open, onClose, hasilSimulasi }) {
   if (!open || !hasilSimulasi) return null;
 
   const h = hasilSimulasi;
-  const [lajuAngka, lajuSatuan] = pisahSatuan(h.lajuBakar);
-  const [waktuAngka, waktuSatuan] = pisahSatuan(h.waktuPembakaran);
   const progres = keAngka(h.progresPembakaran);
+
+  // Baris tabel "Parameter Pengujian" (juga dipakai untuk file CSV)
+  const parameter = [
+    { label: "Koefisien laju bakar (a)", nilai: h.koefisien },
+    { label: "Eksponen tekanan (n)", nilai: h.eksponenTekanan },
+    { label: "Tekanan (P)", nilai: h.tekanan },
+  ];
 
   // Mengunduh hasil simulasi dalam format CSV
   const handleDownloadCSV = () => {
@@ -55,7 +41,10 @@ function PopUpHasilSimulasi({ open, onClose, hasilSimulasi }) {
 
     const csvContent = [
       ["Parameter", "Hasil"],
-      ...BARIS_CSV.map(([label, key]) => [label, h[key] ?? "-"]),
+      ["Laju bakar propelan", h.lajuBakar ?? "-"],
+      ["Rumus", h.rumus ?? "-"],
+      ["Progres pembakaran", h.progresPembakaran ?? "-"],
+      ...parameter.map(({ label, nilai }) => [label, nilai ?? "-"]),
     ]
       .map((row) =>
         row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")
@@ -80,13 +69,6 @@ function PopUpHasilSimulasi({ open, onClose, hasilSimulasi }) {
       setLoading(false);
     }, 1000);
   };
-
-  const parameter = [
-    { label: "Koefisien (a)", nilai: h.koefisien },
-    { label: "Eksponen tekanan (n)", nilai: h.eksponenTekanan },
-    { label: "Tekanan ruang bakar (Pc)", nilai: h.tekanan },
-    { label: "Tebal propelan (Wb)", nilai: h.tebalPropelan },
-  ];
 
   return (
     <div
@@ -130,15 +112,13 @@ function PopUpHasilSimulasi({ open, onClose, hasilSimulasi }) {
         {/* Hasil utama */}
         <div className="mt-6 rounded-2xl bg-linear-to-br from-[#0a1f47] to-blue-700 p-5 text-white shadow-lg shadow-blue-200">
           <p className="text-xs font-semibold tracking-wider text-blue-200 uppercase">
-            Laju bakar
+            Laju Bakar Propelan
           </p>
-          <p className="mt-1 flex items-baseline gap-2">
-            <span className="text-4xl font-bold tabular-nums sm:text-5xl">
-              {lajuAngka}
-            </span>
-            <span className="text-base font-medium text-blue-100">
-              {lajuSatuan}
-            </span>
+          <p className="mt-1 text-4xl font-bold tabular-nums sm:text-5xl">
+            {h.lajuBakar ?? "-"}
+          </p>
+          <p className="mt-1 text-xs text-blue-100">
+            Satuan sesuai kalibrasi koefisien a
           </p>
           {h.rumus && (
             <p className="mt-3 rounded-lg bg-white/10 px-3 py-2 font-mono text-xs break-words text-blue-50">
@@ -147,41 +127,29 @@ function PopUpHasilSimulasi({ open, onClose, hasilSimulasi }) {
           )}
         </div>
 
-        {/* Waktu dan progres */}
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl border border-blue-100 bg-white p-4">
-            <p className="text-xs font-semibold text-slate-500">
-              Waktu pembakaran
-            </p>
-            <p className="mt-1 flex items-baseline gap-1">
-              <span className="text-2xl font-bold text-blue-950 tabular-nums">
-                {waktuAngka}
-              </span>
-              <span className="text-sm text-slate-500">{waktuSatuan}</span>
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-blue-100 bg-white p-4">
+        {/* Progres pembakaran */}
+        <div className="mt-4 rounded-2xl border border-blue-100 bg-white p-4">
+          <div className="flex items-baseline justify-between gap-3">
             <p className="text-xs font-semibold text-slate-500">
               Progres pembakaran
             </p>
-            <p className="mt-1 text-2xl font-bold text-blue-950 tabular-nums">
+            <p className="text-lg font-bold text-blue-950 tabular-nums">
               {h.progresPembakaran ?? "-"}
             </p>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-blue-100">
-              <div
-                className="h-full rounded-full bg-linear-to-r from-amber-400 to-red-500"
-                style={{ width: `${progres}%` }}
-              />
-            </div>
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-blue-100">
+            <div
+              className="h-full rounded-full bg-linear-to-r from-amber-400 to-red-500"
+              style={{ width: `${progres}%` }}
+            />
           </div>
         </div>
 
         {/* Parameter yang dipakai */}
         <h3 className="mt-6 mb-3 text-sm font-bold text-blue-950">
-          Parameter yang digunakan
+          Parameter Pengujian
         </h3>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           {parameter.map(({ label, nilai }) => (
             <div
               key={label}

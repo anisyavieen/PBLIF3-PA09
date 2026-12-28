@@ -28,7 +28,7 @@ export function rapikan(value, dec) {
 export const KODE_BAWAAN = {
   a: { satuan: '', desimal: '2' },
   n: { satuan: '', desimal: '3' },
-  pc: { satuan: 'Bar', desimal: '1' },
+  p: { satuan: 'Bar', desimal: '1' },
 }
 
 const NAMA_GRUP = ['Parameter Propelan', 'Kondisi Pembakaran']
@@ -45,7 +45,7 @@ const PARAM_BAWAAN = {
     desc: 'Nilai tetap dari hasil pengujian pembakaran. Makin besar, laju bakar makin sensitif terhadap perubahan tekanan.',
     min: '0', def: '0,5', max: '1',
   },
-  pc: {
+  p: {
     grup: 1,
     name: 'Tekanan (P)',
     desc: 'Satu-satunya variabel yang memengaruhi laju bakar dalam rumus r = a·Pⁿ. Rentang ini jadi batas slider yang bisa diatur pengguna saat simulasi.',
@@ -53,9 +53,9 @@ const PARAM_BAWAAN = {
   },
 }
 
-const KODE_DARI_SIMBOL = { a: 'a', n: 'n', p: 'pc', pc: 'pc' }
+const KODE_DARI_SIMBOL = { a: 'a', n: 'n', p: 'p', pc: 'p' }
 const KATA_KUNCI = [
-  ['a', 'koefisien'], ['n', 'eksponen'], ['pc', 'tekanan'],
+  ['a', 'koefisien'], ['n', 'eksponen'], ['p', 'tekanan'],
 ]
 
 const dariSimbol = (nama) => {
@@ -68,7 +68,12 @@ const dariKataKunci = (nama) => {
   return hit ? hit[0] : undefined
 }
 
-export function tandaiKode(groups) {
+export function tandaiKode(semuaGrup) {
+  // data lama memakai kode 'pc'; sekarang kodenya 'p'
+  const groups = semuaGrup.map((g) => ({
+    ...g,
+    params: (g.params || []).map((p) => (p.kode === 'pc' ? { ...p, kode: 'p' } : p)),
+  }))
   const terpakai = new Set()
   groups.forEach((g) => (g.params || []).forEach((p) => p.kode && terpakai.add(p.kode)))
   const tahap = (cari) => (gs) => gs.map((g) => ({
