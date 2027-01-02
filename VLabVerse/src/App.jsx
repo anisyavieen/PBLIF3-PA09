@@ -91,7 +91,7 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="riwayat" replace />} />
+          <Route index element={<Navigate to="uji-coba" replace />} />
           <Route path="uji-coba" element={<UjiCoba embedded />} />
           <Route path="riwayat" element={<HasilSimulasiPengguna />} />
           <Route path="profil" element={<ProfilPengguna />} />
