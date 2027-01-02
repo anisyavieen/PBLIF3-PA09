@@ -136,9 +136,7 @@ export default function Login() {
               {t('Lihat password')}
             </label>
 
-            <Link to="/lupa-password" className="text-sm font-semibold text-blue-700 hover:underline">
-              Lupa password?
-            </Link>
+            <Link to="/lupa-password" className="text-sm font-semibold text-blue-700 hover:underline">{t('Lupa password?')}</Link>
           </div>
 
           {error && (

@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { useBahasa } from '../i18n/BahasaContext.jsx'
+import TombolBahasa from '../components/TombolBahasa.jsx'
+
 const API_URL = 'http://localhost:3000/api/lupa-password'
 
 export default function LupaPassword() {
@@ -8,6 +11,7 @@ export default function LupaPassword() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [pesanBerhasil, setPesanBerhasil] = useState('')
+  const { t, bahasa } = useBahasa()
 
   const handleKirim = async (e) => {
     e.preventDefault()
@@ -29,7 +33,7 @@ export default function LupaPassword() {
       const response = await fetch(API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ email: email.trim(), bahasa }),
       })
 
       const data = await response.json()
@@ -56,16 +60,15 @@ export default function LupaPassword() {
       <div className="absolute right-[16%] bottom-1/4 size-2 animate-pulse rounded-full bg-blue-500" />
 
       <section className="relative w-full max-w-md rounded-3xl border border-blue-100 bg-white p-7 shadow-2xl shadow-blue-200/60 sm:p-10">
-        <Link
-          to="/"
-          className="mx-auto block w-fit font-display text-2xl font-bold text-blue-950 uppercase"
+        <div className="mb-4 flex justify-end">
+          <TombolBahasa />
+        </div>
+        <Link to="/" className="mx-auto block w-fit font-display text-2xl font-bold text-blue-950 uppercase"
         >
           V-Lab<span className="text-blue-600">Verse</span>
         </Link>
 
-        <h1 className="mt-4 text-center text-2xl font-bold text-blue-950">
-          Lupa Password
-        </h1>
+        <h1 className="mt-4 text-center text-2xl font-bold text-blue-950">{t('Lupa Password')}</h1>
         <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-orange-500" />
 
         {pesanBerhasil ? (
@@ -87,35 +90,26 @@ export default function LupaPassword() {
               </svg>
             </div>
 
-            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-800" role="status">
-              {pesanBerhasil}
-            </p>
+            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-800" role="status">{t(pesanBerhasil)}</p>
 
             <p className="text-xs text-slate-500">
-              Tautan berlaku 30 menit. Belum menerima email? Tunggu sebentar lalu{' '}
+              {t('Tautan berlaku 30 menit. Belum menerima email? Tunggu sebentar lalu')}{' '}
               <button
                 type="button"
                 onClick={() => setPesanBerhasil('')}
                 className="cursor-pointer font-semibold text-blue-700 hover:underline"
-              >
-                kirim ulang
-              </button>
+              >{t('kirim ulang')}</button>
               .
             </p>
 
             <Link
               to="/login"
               className="block w-full rounded-full bg-orange-500 py-3 font-semibold text-white shadow-lg shadow-orange-200 transition hover:bg-orange-600"
-            >
-              Kembali ke Login
-            </Link>
+            >{t('Kembali ke Login')}</Link>
           </div>
         ) : (
           <>
-            <p className="mt-3 text-center text-sm">
-              Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat
-              password baru.
-            </p>
+            <p className="mt-3 text-center text-sm">{t('Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat password baru.')}</p>
 
             <form onSubmit={handleKirim} noValidate className="mt-7 space-y-4">
               <div>
@@ -129,7 +123,7 @@ export default function LupaPassword() {
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="Masukkan email di sini"
+                  placeholder={t('Masukkan email di sini')}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="username"
@@ -138,9 +132,7 @@ export default function LupaPassword() {
               </div>
 
               {error && (
-                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-                  {error}
-                </p>
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{t(error)}</p>
               )}
 
               <button
@@ -148,15 +140,13 @@ export default function LupaPassword() {
                 disabled={loading}
                 className="w-full cursor-pointer rounded-full bg-orange-500 py-3 font-semibold text-white shadow-lg shadow-orange-200 transition hover:bg-orange-600 disabled:cursor-wait disabled:opacity-70"
               >
-                {loading ? 'Mengirim...' : 'Kirim Tautan Reset'}
+                {loading ? t('Mengirim...') : t('Kirim Tautan Reset')}
               </button>
             </form>
 
             <p className="mt-5 text-center text-sm">
-              Ingat password Anda?{' '}
-              <Link to="/login" className="font-semibold text-blue-700 hover:underline">
-                Masuk
-              </Link>
+              {t('Ingat password Anda?')}{' '}
+              <Link to="/login" className="font-semibold text-blue-700 hover:underline">{t('Masuk')}</Link>
             </p>
           </>
         )}

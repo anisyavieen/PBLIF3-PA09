@@ -25,7 +25,8 @@ const escapeHtml = (teks) =>
     "'": "&#39;",
   })[c]);
 
-async function kirimEmailReset(tujuan, nama, tautan) {
+async function kirimEmailReset(tujuan, nama, tautan, bahasa) {
+  const en = bahasa === "en";
   // MAIL_MODE=smtp  -> kirim email sungguhan lewat Gmail
   // selain itu      -> mode dev: tautan dicetak di terminal backend
   if (process.env.MAIL_MODE !== "smtp") {
@@ -44,26 +45,28 @@ async function kirimEmailReset(tujuan, nama, tautan) {
   await transporter.sendMail({
     from: `"V-LabVerse" <${process.env.SMTP_USER}>`,
     to: tujuan,
-    subject: "Reset Password V-LabVerse",
+    subject: en ? "Reset your V-LabVerse password" : "Reset Password V-LabVerse",
     text:
-      `Halo ${nama},\n\n` +
-      `Kami menerima permintaan reset password untuk akun V-LabVerse Anda.\n` +
-      `Buka tautan berikut (berlaku ${MASA_BERLAKU_MENIT} menit):\n${tautan}\n\n` +
-      `Jika Anda tidak merasa meminta ini, abaikan email ini. Password Anda tidak akan berubah.`,
+      `${en ? "Hello" : "Halo"} ${nama},\n\n` +
+      (en ? "We received a password reset request for your V-LabVerse account.\n" : "Kami menerima permintaan reset password untuk akun V-LabVerse Anda.\n") +
+      (en ? `Open this link (valid for ${MASA_BERLAKU_MENIT} minutes):` : `Buka tautan berikut (berlaku ${MASA_BERLAKU_MENIT} menit):`) +
+      `\n${tautan}\n\n` +
+      (en ? "If you did not request this, ignore this email. Your password will not change." : "Jika Anda tidak merasa meminta ini, abaikan email ini. Password Anda tidak akan berubah."),
     html: `
       <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#334155">
         <h2 style="color:#172554">V-LabVerse</h2>
-        <p>Halo <strong>${escapeHtml(nama)}</strong>,</p>
-        <p>Kami menerima permintaan reset password untuk akun V-LabVerse Anda.
-           Klik tombol di bawah untuk membuat password baru (berlaku ${MASA_BERLAKU_MENIT} menit).</p>
+        <p>${en ? "Hello" : "Halo"} <strong>${escapeHtml(nama)}</strong>,</p>
+        <p>${en
+          ? `We received a password reset request for your account. Click the button below to create a new password (valid for ${MASA_BERLAKU_MENIT} minutes).`
+          : `Kami menerima permintaan reset password untuk akun V-LabVerse Anda. Klik tombol di bawah untuk membuat password baru (berlaku ${MASA_BERLAKU_MENIT} menit).`}</p>
         <p style="margin:28px 0">
           <a href="${tautan}"
              style="background:#f97316;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold">
             Reset Password
           </a>
         </p>
-        <p style="font-size:13px;color:#64748b">Jika tombol tidak berfungsi, salin tautan ini ke browser:<br>${tautan}</p>
-        <p style="font-size:13px;color:#64748b">Jika Anda tidak merasa meminta ini, abaikan email ini. Password Anda tidak akan berubah.</p>
+        <p style="font-size:13px;color:#64748b">${en ? "If the button does not work, copy this link into your browser:" : "Jika tombol tidak berfungsi, salin tautan ini ke browser:"}<br>${tautan}</p>
+        <p style="font-size:13px;color:#64748b">${en ? "If you did not request this, ignore this email. Your password will not change." : "Jika Anda tidak merasa meminta ini, abaikan email ini. Password Anda tidak akan berubah."}</p>
       </div>`,
   });
 }
@@ -71,7 +74,7 @@ async function kirimEmailReset(tujuan, nama, tautan) {
 // MINTA TAUTAN RESET
 router.post("/lupa-password", async (req, res) => {
   try {
-    const { email } = req.body;
+    const { email, bahasa } = req.body;
 
     if (typeof email !== "string" || !email.trim()) {
       return res.status(400).json({ message: "Email wajib diisi." });
@@ -124,7 +127,7 @@ router.post("/lupa-password", async (req, res) => {
     const tautan = `${baseUrl}/reset-password?token=${token}`;
 
     try {
-      await kirimEmailReset(user.email, user.nama, tautan);
+      await kirimEmailReset(user.email, user.nama, tautan, bahasa);
     } catch (error) {
       // Gagal kirim dicatat di server, tapi respons ke pengguna tetap sama.
       console.error("Gagal mengirim email reset:", error.message);
