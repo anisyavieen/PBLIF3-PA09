@@ -56,7 +56,7 @@ export default function Login() {
 
       if (data.user.role === 'pengguna') {
         // Pengguna umum masuk ke panel pengguna umum.
-        navigate('/pengguna/riwayat', { replace: true })
+        navigate('/pengguna/uji-coba', { replace: true })
       } else if (
         data.user.role === 'admin' ||
         data.user.role === 'super_admin'

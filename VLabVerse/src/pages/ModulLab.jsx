@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import ModalModul from '../components/ModalModul';
+import ModalModul, { KonfirmasiHapusModul } from '../components/ModalModul'
 
 import AddIcon from '@mui/icons-material/Add'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
@@ -10,8 +10,6 @@ import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined'
 import ShowChartOutlinedIcon from '@mui/icons-material/ShowChartOutlined'
 import BubbleChartOutlinedIcon from '@mui/icons-material/BubbleChartOutlined'
 import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
-
-import ConfirmDelete from '../components/ConfirmDelete'
 
 const API_URL = "http://localhost:3000/api/modul";
 
@@ -183,7 +181,7 @@ function Toast({ open, message, severity, onClose }) {
   )
 }
 
-/* ---------- Halaman Daftar Modul ---------- */
+//Halaman Daftar Modul//
 function DaftarModul() {
   const navigate = useNavigate()
   const [modules, setModules] = useState([])
@@ -478,7 +476,7 @@ function DaftarModul() {
         error={modalError}
       />
 
-      <ConfirmDelete
+      <KonfirmasiHapusModul
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}

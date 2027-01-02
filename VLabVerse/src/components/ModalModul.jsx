@@ -1,6 +1,26 @@
-
 import { useEffect } from 'react'
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined'
+
+// Ikon peringatan (segitiga tanda seru), SVG langsung supaya tidak bergantung nama ikon MUI.
+function IkonPeringatan() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      <path d="M12 9.5v4" />
+      <path d="M12 17h.01" />
+    </svg>
+  )
+}
 
 const labelCls = 'mb-1.5 block text-sm font-semibold text-slate-700'
 
@@ -11,7 +31,7 @@ const batalCls =
   'cursor-pointer rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50'
 
 // Cangkang popup
-function Overlay({ labelId, onClose, terkunci, children }) {
+function Overlay({ labelId, onClose, terkunci, lebar = 'max-w-lg', children }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape' && !terkunci) onClose()
@@ -39,7 +59,7 @@ function Overlay({ labelId, onClose, terkunci, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelId}
-        className="w-full max-w-lg rounded-2xl bg-white p-6 text-left text-slate-700 shadow-2xl transition duration-200 starting:scale-95 motion-reduce:transition-none sm:p-8"
+        className={`w-full ${lebar} rounded-2xl bg-white p-6 text-left text-slate-700 shadow-2xl transition duration-200 starting:scale-95 motion-reduce:transition-none sm:p-8`}
       >
         {children}
       </div>
@@ -81,7 +101,7 @@ function IsiModalModul({
         </button>
       </div>
 
-      <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
         <div>
           <label htmlFor="nama-modul" className={labelCls}>
             Nama Modul
@@ -95,7 +115,6 @@ function IsiModalModul({
             onChange={onChange}
             placeholder="Masukkan nama modul"
             maxLength={100}
-            required
             autoFocus
             disabled={saving}
             className={inputCls}
@@ -177,4 +196,50 @@ export default function ModalModul({ open, ...props }) {
   if (!open) return null
 
   return <IsiModalModul {...props} />
+}
+
+// Popup konfirmasi hapus modul (tampilan sama dengan KonfirmasiHapusAkun).
+export function KonfirmasiHapusModul({ open, onClose, onConfirm, nama, deleting }) {
+  if (!open) return null
+
+  return (
+    <Overlay
+      labelId="judul-hapus-modul"
+      onClose={onClose}
+      terkunci={deleting}
+      lebar="max-w-md"
+    >
+      <div className="flex items-start gap-4">
+        <div className="grid size-11 shrink-0 place-items-center rounded-full bg-red-50 text-red-600">
+          <IkonPeringatan />
+        </div>
+
+        <div className="min-w-0">
+          <h2 id="judul-hapus-modul" className="text-xl font-bold text-blue-950">
+            Konfirmasi Hapus
+          </h2>
+
+          <p className="mt-2 text-sm leading-relaxed break-words">
+            Yakin ingin menghapus modul{' '}
+            {nama ? <strong className="text-slate-800">{nama}</strong> : 'ini'}?
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-6 flex justify-end gap-3">
+        <button type="button" onClick={onClose} disabled={deleting} className={batalCls}>
+          Batal
+        </button>
+
+        <button
+          type="button"
+          onClick={onConfirm}
+          disabled={deleting}
+          className="cursor-pointer rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-wait disabled:opacity-70"
+        >
+          {deleting ? 'Menghapus...' : 'Ya, Hapus'}
+        </button>
+      </div>
+    </Overlay>
+  )
 }
